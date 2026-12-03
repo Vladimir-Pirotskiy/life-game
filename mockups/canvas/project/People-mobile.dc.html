@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Life — люди, телефон</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;600&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+::selection{background:#F3D2C4;color:#171614}
+input{caret-color:#C2481F;outline:none}
+input::placeholder{color:inherit;opacity:.6}
+button:focus-visible,a:focus-visible{outline:2px solid #C2481F;outline-offset:2px}
+.field:focus-within{border-color:#C2481F !important}
+.tap{transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .2s}
+.tap:hover{opacity:.82}
+.tap:active{transform:scale(.97)}
+.nav:hover{background:rgba(127,118,100,.14)}
+.num{font-variant-numeric:tabular-nums}
+.scroll{scrollbar-width:thin;scrollbar-color:rgba(127,118,100,.4) transparent}
+@media (prefers-reduced-motion: reduce){.tap{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 16px 10px; display: flex; flex-direction: column; gap: 14px; background: {{c.bg}}; color: {{c.fg}}; font-family: 'Golos Text', system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<header style="flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h1 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 26px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em">{{v.title}}</h1>
+<div style="font-size: 13px; color: {{c.dim}}">{{v.demo}}</div>
+</div>
+<a href="#" class="tap" aria-label="{{t.settings}}" style="flex: none; width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 1px solid {{c.line}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 5.5h7M13 5.5h3M2 12.5h3M9 12.5h7"></path><circle cx="11" cy="5.5" r="2"></circle><circle cx="7" cy="12.5" r="2"></circle></svg></a>
+</header>
+<div role="group" aria-label="{{v.modeLabel}}" style="display: flex; gap: 2px; padding: 2px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}; flex: none"><sc-for list="{{ modes }}" as="o" hint-placeholder-count="3"><button type="button" class="tap" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="flex: 1; min-height: 44px; padding: 0 6px; border: 0; border-radius: 22px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer">{{o.label}}</button></sc-for></div>
+<section class="scroll" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding-bottom: 12px">
+<sc-if value="{{ isFriends }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1.2">{{v.squad}}</h2>
+<div style="font-size: 14px; color: {{c.dim}}">{{v.squadNote}} <span class="num" style="color: {{c.fg}}; font-weight: 600; letter-spacing: 0.04em">LIFE-7Q4K</span></div>
+</div>
+<button type="button" class="tap" onClick="{{ invite }}" style="flex: none; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: {{c.fg}}; color: {{c.bg}}; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{inviteLabel}}</button>
+</div>
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: {{c.card}}; box-shadow: {{c.shadow}}">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.sq}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.sqNote}}</div></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ slots }}" as="q" hint-placeholder-count="12"><span style="height: 32px; box-sizing: border-box; border-radius: 10px; border: 1.5px dashed {{q.border}}; background: {{q.bg}}; color: {{q.fg}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">{{q.letter}}</span></sc-for>
+</div>
+<div class="num" style="font-size: 14px; font-weight: 600">{{v.sqLine}}</div>
+</section>
+<section style="display: flex; flex-direction: column">
+<sc-for list="{{ members }}" as="m" hint-placeholder-count="4">
+<div style="min-height: 72px; display: flex; align-items: center; gap: 12px; border-top: 1px solid {{c.line}}">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; border: 1px solid {{m.avBorder}}; background: {{m.avBg}}; color: {{m.avFg}}; display: flex; align-items: center; justify-content: center; font-family: 'Literata', Georgia, serif; font-size: 17px; font-weight: 600">{{m.letter}}</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="display: flex; align-items: baseline; gap: 8px; min-width: 0"><span style="font-weight: 600">{{m.name}}</span><span style="font-size: 13px; color: {{c.dim}}; white-space: nowrap">{{m.tag}}</span></div>
+<div style="font-size: 13px; color: {{c.dim}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{m.sub}}</div>
+</div>
+
+<div aria-hidden="true" style="flex: none; display: flex; gap: 3px"><sc-for list="{{ m.grid }}" as="col" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; gap: 3px"><sc-for list="{{ col.cells }}" as="q" hint-placeholder-count="5"><span style="width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: {{q.bg}}; border: 1px solid {{q.border}}"></span></sc-for></div></sc-for></div>
+<div class="num" style="flex: 0 0 44px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15"><span style="font-family: 'Literata', Georgia, serif; font-size: 24px; font-weight: 600">{{m.pts}}</span><span style="font-size: 12px; color: {{c.dim}}">{{v.rhythm}}</span></div>
+
+</div>
+</sc-for>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.my}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.myNote}}</div></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ myq }}" as="q" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 0; border-top: 1px solid {{c.line}}">
+<div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-weight: 600">{{q.name}}</span><span class="num" style="flex: none; font-size: 14px; color: {{c.dim}}">{{q.count}}</span></div>
+<div aria-hidden="true" style="height: 6px; border-radius: 3px; background: {{c.track}}"><div style="width: {{q.w}}; height: 6px; border-radius: 3px; background: {{c.acc}}"></div></div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: {{c.dim}}"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M1.5 9s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5z"></path><circle cx="9" cy="9" r="2.2"></circle><path d="M3 15.5L15 2.5" stroke="{{q.slash}}"></path></svg><span style="text-wrap: pretty">{{q.seen}}</span></div>
+</div>
+<div role="group" aria-label="{{v.visLabel}}" style="flex: none; display: flex; gap: 2px; padding: 2px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}"><sc-for list="{{ q.opts }}" as="o" hint-placeholder-count="3"><button type="button" class="tap" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer">{{o.label}}</button></sc-for></div>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.duel}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.duelNote}}</div></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 0 0 48px; font-size: 14px; font-weight: 600">{{v.me}}</span><div aria-hidden="true" style="flex: 1; height: 10px; border-radius: 5px; background: {{c.track}}"><div style="width: {{duelMe.w}}; height: 10px; border-radius: 5px; background: {{c.acc}}"></div></div><span class="num" style="flex: 0 0 24px; text-align: right; font-weight: 700">{{duelMe.pts}}</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 0 0 48px; font-size: 14px; font-weight: 600">{{v.op}}</span><div aria-hidden="true" style="flex: 1; height: 10px; border-radius: 5px; background: {{c.track}}"><div style="width: {{duelOp.w}}; height: 10px; border-radius: 5px; background: {{c.fg}}"></div></div><span class="num" style="flex: 0 0 24px; text-align: right; font-weight: 700">{{duelOp.pts}}</span></div>
+</div>
+<div class="num" style="font-size: 14px; font-weight: 600">{{v.duelLine}}</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.feed}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.feedNote}}</div></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ feed }}" as="f" hint-placeholder-count="4">
+<div style="min-height: 48px; display: flex; align-items: center; gap: 10px; border-top: 1px solid {{c.line}}; font-size: 14px">
+<div style="flex: 1; min-width: 0; text-wrap: pretty"><span style="font-weight: 600">{{f.who}}</span> {{f.text}} <span style="color: {{c.dim}}; white-space: nowrap">· {{f.when}}</span></div>
+<sc-if value="{{ f.can }}" hint-placeholder-val="{{ false }}"><button type="button" class="tap" onClick="{{ f.pick }}" style="flex: none; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid {{f.actBorder}}; background: transparent; color: {{f.actFg}}; font-family: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer">{{f.act}}</button></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{ isAll }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 24px; font-weight: 600; line-height: 1.2">{{v.league}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.leagueNote}}</div></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ league }}" as="r" hint-placeholder-count="8">
+<sc-if value="{{ r.gap }}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 12px; border-top: 1px dashed {{c.line}}; font-size: 13px; color: {{c.dim}}; text-wrap: pretty">{{v.up}}</div></sc-if>
+<div class="num" style="min-height: 44px; padding: 0 12px; border-radius: 10px; background: {{r.bg}}; display: flex; align-items: center; gap: 12px; font-weight: {{r.weight}}">
+<span style="flex: 0 0 22px; color: {{c.dim}}">{{r.place}}</span>
+<span style="flex: 0 0 64px; white-space: nowrap">{{r.name}}</span>
+
+<div aria-hidden="true" style="flex: 1; height: 8px; border-radius: 4px; background: {{c.track}}"><div style="width: {{r.w}}; height: 8px; border-radius: 4px; background: {{r.bar}}"></div></div>
+<span style="flex: 0 0 24px; text-align: right">{{r.pts}}</span>
+</div>
+</sc-for>
+</div>
+<div class="num" style="font-size: 14px; font-weight: 600">{{v.place}}</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.teams}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.teamsNote}}</div></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ teams }}" as="r" hint-placeholder-count="5">
+<div class="num" style="display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: {{r.weight}}"><span style="flex: 0 0 110px">{{r.name}}</span><div aria-hidden="true" style="flex: 1; height: 8px; border-radius: 4px; background: {{c.track}}"><div style="width: {{r.w}}; height: 8px; border-radius: 4px; background: {{r.bar}}"></div></div><span style="flex: 0 0 28px; text-align: right">{{r.val}}</span></div>
+</sc-for>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 16px; border-top: 1px solid {{c.line}}"><div class="num" style="font-size: 14px; text-wrap: pretty">{{v.back}}</div><button type="button" class="tap" onClick="{{ toFriends }}" style="flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid {{c.line}}; background: transparent; color: {{c.fg}}; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer">{{v.open}}</button></div>
+</sc-if>
+<sc-if value="{{ isSolo }}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 20px; background: {{c.card}}; box-shadow: {{c.shadow}}">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.ghost}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.ghostNote}}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px 40px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; font-weight: 600">{{v.now}}</div><div aria-hidden="true" style="flex: none; display: flex; gap: 3px"><sc-for list="{{ gNow }}" as="col" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; gap: 3px"><sc-for list="{{ col.cells }}" as="q" hint-placeholder-count="5"><span style="width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: {{q.bg}}; border: 1px solid {{q.border}}"></span></sc-for></div></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="font-size: 13px; color: {{c.dim}}">{{v.was}}</div><div aria-hidden="true" style="flex: none; display: flex; gap: 3px"><sc-for list="{{ gWas }}" as="col" hint-placeholder-count="7"><div style="display: flex; flex-direction: column; gap: 3px"><sc-for list="{{ col.cells }}" as="q" hint-placeholder-count="5"><span style="width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: {{q.bg}}; border: 1px solid {{q.border}}"></span></sc-for></div></sc-for></div></div>
+</div>
+<div class="num" style="display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px"><span style="font-weight: 600">{{v.ghostLine}}</span><span style="color: {{c.dim}}">{{v.goal}}</span></div>
+</section>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.soloNote}}</div>
+<section style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid {{c.line}}">
+<h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.add}}</h2>
+<ul style="margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{ addRows }}" as="r" hint-placeholder-count="3"><li>{{r.text}}</li></sc-for></ul>
+<button type="button" class="tap" onClick="{{ toFriends }}" style="align-self: flex-start; min-height: 48px; padding: 0 22px; border-radius: 24px; border: 0; background: {{c.acc}}; color: {{c.accFg}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{v.call}}</button>
+</section>
+</sc-if>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.see}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.seeNote}}</div></div>
+<sc-if value="{{ isSolo }}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px; font-weight: 600">{{v.soloSee}}</div></sc-if>
+<sc-if value="{{ notSolo }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; font-size: 14px">
+<sc-for list="{{ seeRows }}" as="r" hint-placeholder-count="3"><div style="min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid {{c.line}}"><span>{{r.label}}</span><span style="color: {{c.dim}}">{{r.val}}</span></div></sc-for>
+<sc-for list="{{ visRows }}" as="r" hint-placeholder-count="5"><div style="min-height: 36px; display: flex; align-items: center; gap: 8px; border-top: 1px solid {{c.line}}"><span aria-hidden="true" style="flex: none; width: 8px; height: 8px; border-radius: 50%; background: {{r.color}}"></span><span style="flex: 1">{{r.label}}</span><span style="color: {{c.dim}}">{{r.val}}</span></div></sc-for>
+</div>
+</sc-if>
+</section>
+<section style="display: flex; flex-direction: column; gap: 6px; padding-top: 20px; border-top: 1px solid {{c.line}}"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.rules}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{v.rulesText}}</div></section>
+</section>
+<nav aria-label="{{t.sections}}" style="flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px">
+<a href="#" style="height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: {{c.dim}}">{{t.today}}</a>
+<a href="#" style="height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: {{c.dim}}">{{t.progress}}</a>
+<a href="#" style="height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: {{c.dim}}">{{t.quests}}</a>
+<a href="#" aria-current="page" style="height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{c.track}}; font-size: 13px; font-weight: 600">{{t.people}}</a>
+<a href="#" style="height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: {{c.dim}}">{{t.hero}}</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["Русский","English"],"default":"Русский"},"theme":{"editor":"enum","options":["светлая","тёмная"],"default":"светлая"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+lang() {
+var s = this.state || {};
+return s.lang || ((this.props.lang ?? 'Русский') === 'English' ? 'en' : 'ru');
+}
+colors() {
+var light = ((this.state || {}).theme || (this.props.theme ?? 'светлая')) !== 'тёмная';
+return light
+? { bg: '#FAF8F3', card: '#FFFFFF', fg: '#171614', dim: '#615D54', line: '#E6E1D6', acc: '#C2481F', accFg: '#FFFFFF', track: '#EEEAE0',
+h: '#008A6E', m: '#6A4CE2', g: '#C98500', e: '#257DE0', d: '#E24D8B', shadow: '0 1px 2px rgba(23,22,20,0.05), 0 12px 28px -16px rgba(23,22,20,0.18)' }
+: { bg: '#171614', card: '#211F1C', fg: '#F3F0E8', dim: '#A9A498', line: '#36332E', acc: '#FF8A5C', accFg: '#171614', track: '#2C2A26',
+h: '#00A888', m: '#9887EF', g: '#D28E05', e: '#338CED', d: '#E24D8B', shadow: '0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -16px rgba(0,0,0,0.6)' };
+}
+dict(L) {
+return L === 'en' ? {
+today: 'Today', progress: 'Progress', quests: 'Quests', hero: 'Hero', people: 'People', sections: 'Sections',
+hello: 'Good afternoon, Vova', date: 'Thursday, December 3 · day 1',
+name: 'Vova', role: 'Normie wanderer', level: 'Level', toNext: 'XP to the next level',
+quest: 'Quest of the day', q1: 'Jump rope', q2: 'Meditate for 5–10 minutes', qDone: 'Done · +50 XP added', qLeft: 'Both steps close the quest',
+woke: 'Woke up', ate: 'Had breakfast', min: 'min', undo: 'Undo', ask: 'Logged. Which sphere is it?',
+act: { wake: 'Wake-up', meal: 'Breakfast', rope: 'Jump rope', med: 'Meditation', mood: 'Mood check', save: 'Saved money', spend: 'Expenses logged', learn: 'Learning', work: 'Focused work', other: 'Logged', cv: 'Résumé', apply: 'Job application', prep: 'Interview prep', net: 'Networking' },
+sph: { h: 'Health', m: 'Mindfulness', g: 'Money', e: 'Efficiency', d: 'Growth' },
+chips: ['jumped rope 10 min', 'meditated 10 min', 'logged expenses', 'applied to a job'],
+voiceSample: 'jumped rope 12 min and meditated 10 min',
+ph: 'What did you do?', phLong: 'What did you do? For example: jumped rope 12 min',
+say: 'Speak', send: 'Log it', listening: 'Listening… say what you did', cancel: 'Cancel', done: 'Done',
+balance: 'Balance today', of5: ' of 5 spheres', emptyNow: 'Empty so far: ', allFive: 'All five spheres — a balanced day',
+active: function (n) { return 'Active ' + n + ' of the last 14 days'; },
+langLabel: 'Language', settings: 'Settings', visFor: 'The squad sees: ', visOpts: ['name and progress', 'progress only', 'nothing'], visHint: 'Change what the squad sees', job: 'Job search', jobNote: 'Quest of the week · +200 XP', jobOf: ' of 4 steps', jobSteps: ['Update the résumé', 'Five applications', 'An hour of interview prep', 'Message one contact'],
+pTitle: 'Progress', demo: 'Sample data: this is how the screen looks after five weeks',
+cal: 'Calendar', calNote: 'Each day is a ring of five spheres. A closed ring is a balanced day',
+bars: 'XP per day', barsNote: 'The last 14 days, by sphere',
+weeks: 'Shape of the weeks', weeksNote: 'The more even the pentagon, the more balanced the week',
+wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], mon: ['Nov', 'Dec'],
+dayLabel: function (d, m) { return m + ' ' + d; },
+facts: function (lv, total, act, best) { return 'Level ' + lv + ' · ' + total + ' XP in total · active ' + act + ' of the last 14 days · most balanced day: ' + best; },
+thisWeek: 'this week', rest: 'rest day',
+stLevel: 'level', stTotal: 'XP in total', stActive: 'active days of 14', stFull: 'days with all five spheres', toNext2: 'to level', best: 'best: ', perWeek: 'this week',
+sphW: 'Spheres, last 7 days', sphWNote: 'Compared with the 7 days before', same: 'same',
+lag: function (n, d) { return n + ' is lagging: ' + d + ' days of the last 7. One small step a day evens out the shape.'; },
+barsAll: 'XP per day', barsAllNote: 'Since November 2, by sphere',
+jobH: 'Job search', jobHNote: 'How the long quest is going',
+jobRows: [['Résumé updated', 'Nov 24', true], ['Applications sent', '7', true], ['Interview prep', '2 h', true], ['Interview', 'Dec 5', false]]
+} : {
+today: 'Сегодня', progress: 'Прогресс', quests: 'Квесты', hero: 'Герой', people: 'Люди', sections: 'Разделы',
+hello: 'Добрый день, Вова', date: 'Четверг, 3 декабря · день 1',
+name: 'Вова', role: 'Нормис-странник', level: 'Уровень', toNext: 'XP до следующего уровня',
+quest: 'Квест дня', q1: 'Скакалка', q2: 'Медитация 5–10 минут', qDone: 'Пройден · +50 XP начислено', qLeft: 'Оба шага закрывают квест',
+woke: 'Проснулся', ate: 'Позавтракал', min: 'мин', undo: 'Отменить', ask: 'Записал. К какой сфере это отнести?',
+act: { wake: 'Подъём', meal: 'Завтрак', rope: 'Скакалка', med: 'Медитация', mood: 'Настроение', save: 'Отложил деньги', spend: 'Учёт расходов', learn: 'Учёба', work: 'Работа в фокусе', other: 'Записано', cv: 'Резюме', apply: 'Отклик на вакансию', prep: 'Подготовка к интервью', net: 'Нетворкинг' },
+sph: { h: 'Здоровье', m: 'Осознанность', g: 'Деньги', e: 'Эффективность', d: 'Развитие' },
+chips: ['скакалка 10 мин', 'медитация 10 мин', 'записал расходы', 'откликнулся на вакансию'],
+voiceSample: 'попрыгал 12 минут и помедитировал 10 минут',
+ph: 'Что ты сделал?', phLong: 'Что ты сделал? Например: попрыгал 12 минут',
+say: 'Сказать голосом', send: 'Записать', listening: 'Слушаю… скажи, что сделал', cancel: 'Отмена', done: 'Готово',
+balance: 'Баланс сегодня', of5: ' из 5 сфер', emptyNow: 'Пока пусто: ', allFive: 'Все пять сфер — ровный день',
+active: function (n) { return 'Активных дней: ' + n + ' из последних 14'; },
+langLabel: 'Язык', settings: 'Настройки', visFor: 'Отряд видит: ', visOpts: ['название и прогресс', 'только прогресс', 'ничего'], visHint: 'Изменить, что видит отряд', job: 'Поиск работы', jobNote: 'Квест недели · +200 XP', jobOf: ' из 4 шагов', jobSteps: ['Обновить резюме', 'Пять откликов', 'Час подготовки к интервью', 'Написать одному знакомому'],
+pTitle: 'Прогресс', demo: 'Пример данных: так экран выглядит через пять недель',
+cal: 'Календарь', calNote: 'Каждый день — кольцо из пяти сфер. Замкнутое кольцо — ровный день',
+bars: 'XP по дням', barsNote: 'Последние 14 дней, по сферам',
+weeks: 'Форма недель', weeksNote: 'Чем ровнее пятиугольник, тем сбалансированнее неделя',
+wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], mon: ['ноября', 'декабря'],
+dayLabel: function (d, m) { return d + ' ' + m; },
+facts: function (lv, total, act, best) { return 'Уровень ' + lv + ' · всего ' + total + ' XP · активных дней ' + act + ' из последних 14 · самый ровный день — ' + best; },
+thisWeek: 'эта неделя', rest: 'день отдыха',
+stLevel: 'уровень', stTotal: 'XP всего', stActive: 'активных дней из 14', stFull: 'дней со всеми пятью сферами', toNext2: 'до уровня', best: 'лучший: ', perWeek: 'за эту неделю',
+sphW: 'Сферы за 7 дней', sphWNote: 'По сравнению с прошлыми 7 днями', same: 'так же',
+lag: function (n, d) { return n + ' отстаёт: ' + d + ' дн. из последних 7. Один маленький шаг в день выровняет форму.'; },
+barsAll: 'XP по дням', barsAllNote: 'С 2 ноября, по сферам',
+jobH: 'Поиск работы', jobHNote: 'Как идёт длинный квест',
+jobRows: [['Резюме обновлено', '24 ноя', true], ['Откликов отправлено', '7', true], ['Подготовка к интервью', '2 ч', true], ['Интервью', '5 дек', false]]
+};
+}
+pent(cx, cy, R, vals) {
+return vals.map(function (v, i) {
+var ang = (-90 + 72 * i) * Math.PI / 180;
+return { x: cx + R * v * Math.cos(ang), y: cy + R * v * Math.sin(ang) };
+});
+}
+pstr(pts) {
+return pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+}
+shell(L) {
+var self = this;
+var on = function (code) {
+var a = L === code;
+var c = self.colors();
+return { on: a, bg: a ? c.fg : 'transparent', fg: a ? c.bg : c.fg, pick: function () { self.setState({ lang: code }); } };
+};
+var o = L === 'ru' ? 'en' : 'ru';
+return { ru: on('ru'), en: on('en'), other: { label: o.toUpperCase(), pick: function () { self.setState({ lang: o }); } } };
+}
+
+renderVals() {
+var self = this;
+var L = this.lang();
+var t = this.dict(L);
+var c = this.colors();
+var en = L === 'en';
+var s = Object.assign({ mode: 'friends', sent: {}, qv: [1, 0, 2] }, this.state || {});
+var v = en ? {
+title: 'People', demo: 'Sample data: the middle of a week', back: 'Your squad: quest 7 of 12 · duel with Anya 14 : 17', open: 'Open the squad',
+modes: ['Solo', 'With friends', 'With everyone'], modeLabel: 'Game mode',
+squad: 'Squad "Early birds"', squadNote: '4 of 6 places · invite code', invite: 'Copy the invite', copied: 'Copied',
+sq: 'Squad quest: 12 even days this week', sqNote: 'An even day is 4 spheres out of 5. Reward for everyone: +150 XP', sqLine: '7 of 12 · 3 days left',
+rhythm: 'rhythm', lvl: 'level', you: 'you', five: 'High five', nudge: 'Cheer up', sent: 'Sent', quiet: 'quiet for 2 days',
+duel: 'Duel of the week', duelNote: 'You against Anya, by rhythm. The loser loses nothing', duelLine: 'Anya is 3 ahead · 3 days left',
+feed: 'Squad feed', feedNote: 'Events only. Nobody sees the text of your entries',
+feedRows: [['Anya', 'closed an even day: 5 of 5', '2 h'], ['Max', 'hidden quest: 3 of 5 steps', '3 h'], ['Lena', 'hidden sphere · +10 XP', 'yesterday'], ['Squad', '7 even days of 12', 'yesterday']],
+names: ['Vova', 'Anya', 'Max', 'Lena'], races: ['normie', 'hipster', 'vibe coder', 'padel player'], letters: ['V', 'A', 'M', 'L'],
+league: 'League III', leagueNote: '20 players of your pace · the week ends on Sunday', up: 'The first five move up a league. Nobody moves down', place: 'You are 8th: 3 rhythm to the top five',
+teams: 'Race teams', teamsNote: 'Average rhythm per day this week',
+teamRows: [['Vibe coders', 3.9], ['Hipsters', 3.6], ['Normies', 3.4], ['Crypto folks', 3.1], ['Padel players', 2.8]],
+ghost: 'You against your last week', ghostNote: 'In solo mode your rival is your own ghost', now: 'This week', was: 'Last week', ghostLine: '14 against 13 by Thursday: one ahead of the ghost', goal: 'Goal of the week: beat 22',
+soloNote: 'You play alone: no account, the data stays on this device. Nobody sees anything.',
+add: 'What playing with people adds', addRows: ['A squad of up to 6 friends with a shared quest', 'A weekly duel and high fives', 'A league of 20 players of your pace'], call: 'Play with friends',
+see: 'What others see', seeNote: 'Change it in Settings',
+seeRows: [['Level, race, rhythm', 'visible'], ['Shape of the week', 'visible'], ['Quests and tasks', 'per quest'], ['Text of entries', 'never']],
+my: 'My quests and tasks', myNote: 'For each one you decide what the squad sees. You always see everything', visLabel: 'What the squad sees', vo: ['Everything', 'Progress', 'Nothing'],
+mq: [['Job search', 2, 4, 'quest'], ['Jump rope every day', 4, 7, 'quest'], ['Log expenses', 3, 7, 'task']], of: ' of ', sees: 'The squad sees: ', hq: { quest: 'Hidden quest', task: 'Hidden task' }, none: 'The squad does not see it',
+vis: ['squad', 'hidden', 'hidden', 'squad', 'everyone'],
+rules: 'Rhythm', rulesText: 'One point for each sphere you closed in a day. At most 5 a day and 35 a week, so extra entries do not raise it.',
+soloSee: 'Nobody sees anything'
+} : {
+title: 'Люди', demo: 'Пример данных: середина недели', back: 'Твой отряд: квест 7 из 12 · дуэль с Аней 14 : 17', open: 'Открыть отряд',
+modes: ['Один', 'С друзьями', 'Со всеми'], modeLabel: 'Режим игры',
+squad: 'Отряд «Ранние»', squadNote: '4 из 6 мест · код приглашения', invite: 'Скопировать приглашение', copied: 'Скопировано',
+sq: 'Квест отряда: 12 ровных дней за неделю', sqNote: 'Ровный день — 4 сферы из 5. Награда каждому: +150 XP', sqLine: '7 из 12 · осталось 3 дня',
+rhythm: 'ритм', lvl: 'уровень', you: 'ты', five: 'Дать пять', nudge: 'Подбодрить', sent: 'Отправлено', quiet: 'молчит 2 дня',
+duel: 'Дуэль недели', duelNote: 'Ты против Ани, по ритму. Проигравший ничего не теряет', duelLine: 'Аня впереди на 3 · осталось 3 дня',
+feed: 'Лента отряда', feedNote: 'Только события. Текст твоих записей не видит никто',
+feedRows: [['Аня', 'закрыла ровный день: 5 из 5', '2 ч'], ['Макс', 'скрытый квест: 3 из 5 шагов', '3 ч'], ['Лена', 'скрытая сфера · +10 XP', 'вчера'], ['Отряд', '7 ровных дней из 12', 'вчера']],
+names: ['Вова', 'Аня', 'Макс', 'Лена'], races: ['нормис', 'хипстер', 'вайбкодер', 'падельщик'], letters: ['В', 'А', 'М', 'Л'],
+league: 'Лига III', leagueNote: '20 игроков твоего темпа · неделя до воскресенья', up: 'Первые пять переходят в лигу выше. Вниз не опускается никто', place: 'Ты восьмой: до пятёрки 3 ритма',
+teams: 'Команды рас', teamsNote: 'Средний ритм в день за эту неделю',
+teamRows: [['Вайбкодеры', 3.9], ['Хипстеры', 3.6], ['Нормисы', 3.4], ['Криптаны', 3.1], ['Падельщики', 2.8]],
+ghost: 'Ты против своей прошлой недели', ghostNote: 'В одиночном режиме соперник — твой собственный призрак', now: 'Эта неделя', was: 'Прошлая неделя', ghostLine: '14 против 13 к четвергу: на один впереди призрака', goal: 'Цель недели: побить 22',
+soloNote: 'Ты играешь один: без аккаунта, данные остаются на этом устройстве. Никто ничего не видит.',
+add: 'Что добавляет игра с людьми', addRows: ['Отряд до 6 друзей с общим квестом', 'Дуэль недели и «дать пять»', 'Лига из 20 игроков твоего темпа'], call: 'Играть с друзьями',
+see: 'Что видят другие', seeNote: 'Меняется в настройках',
+seeRows: [['Уровень, раса, ритм', 'видно'], ['Форма недели', 'видно'], ['Квесты и задачи', 'по каждому'], ['Текст записей', 'никогда']],
+my: 'Мои квесты и задачи', myNote: 'По каждому ты решаешь, что видит отряд. Сам ты всегда видишь всё', visLabel: 'Что видит отряд', vo: ['Всё', 'Прогресс', 'Ничего'],
+mq: [['Поиск работы', 2, 4, 'quest'], ['Скакалка каждый день', 4, 7, 'quest'], ['Записывать расходы', 3, 7, 'task']], of: ' из ', sees: 'Отряд видит: ', hq: { quest: 'Скрытый квест', task: 'Скрытая задача' }, none: 'Отряд этого не видит',
+vis: ['отряду', 'скрыта', 'скрыта', 'отряду', 'всем'],
+rules: 'Ритм', rulesText: 'Одно очко за каждую сферу, которую ты закрыл за день. Не больше 5 в день и 35 в неделю, поэтому лишние записи его не поднимают.',
+soloSee: 'Никто ничего не видит'
+};
+v.me = v.names[0]; v.op = v.names[1];
+var grid = function (days, col) {
+var cols = [];
+for (var d = 0; d < 7; d++) {
+var n = days[d], cells = [];
+for (var k = 4; k >= 0; k--) cells.push(n === undefined ? { bg: 'transparent', border: c.line } : { bg: k < n ? col : c.track, border: 'transparent' });
+cols.push({ cells: cells });
+}
+return cols;
+};
+var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+var send = function (id) { return function () { var m = Object.assign({}, s.sent); m[id] = true; self.setState({ sent: m }); }; };
+var data = [[4, 5, 3, 2], [5, 4, 5, 3], [3, 0, 4, 4], [2, 3, 0, 0]];
+var shapes = [[0.8, 0.6, 0.3, 0.7, 0.5], [0.9, 0.8, 0.5, 0.7, 0.9], [0.4, 0.2, 0.7, 0.95, 0.8], [0.9, 0.3, 0.2, 0.3, 0.2]];
+var lv = [4, 6, 5, 3];
+var outline = this.pstr(this.pent(22, 23, 20, [1, 1, 1, 1, 1]));
+var members = data.map(function (days, i) {
+var me = i === 0, quiet = i === 3, done = !!s.sent['m' + i];
+return {
+name: v.names[i], letter: v.letters[i], sub: v.races[i] + ' · ' + v.lvl + ' ' + lv[i], pts: sum(days), grid: grid(days, me ? c.acc : c.fg),
+avBg: me ? c.acc : 'transparent', avFg: me ? c.accFg : c.fg, avBorder: me ? c.acc : c.line,
+shape: self.pstr(self.pent(22, 23, 20, shapes[i])), outline: outline, stroke: me ? c.acc : c.fg,
+me: me, other: !me, tag: me ? v.you : (quiet ? v.quiet : ''),
+act: done ? v.sent : (quiet ? v.nudge : v.five), actBorder: done ? 'transparent' : c.line, actFg: done ? c.dim : c.fg, pick: send('m' + i)
+};
+});
+var who = [0, 0, 1, 1, 1, 2, 2];
+var slots = [];
+for (var i = 0; i < 12; i++) slots.push(i < who.length ? { letter: v.letters[who[i]], bg: who[i] === 0 ? c.acc : c.fg, fg: who[i] === 0 ? c.accFg : c.bg, border: 'transparent' } : { letter: '', bg: 'transparent', fg: c.dim, border: c.line });
+var feed = v.feedRows.map(function (r, i) {
+var done = !!s.sent['f' + i];
+return { who: r[0], text: r[1], when: r[2], can: i === 0, act: done ? v.sent : v.five, actFg: done ? c.dim : c.fg, actBorder: done ? 'transparent' : c.line, pick: send('f' + i) };
+});
+var lg = [[1, 'Кира', 20], [2, 'Толя', 19], [3, 'Рин', 19], [4, 'Дана', 18], [5, 'Веня', 17], [7, 'Ося', 15], [8, v.names[0], 14], [9, 'Мила', 14]];
+var lgEn = ['Kira', 'Tolya', 'Rin', 'Dana', 'Venya', 'Osya', v.names[0], 'Mila'];
+var lgRace = [2, 1, 2, 0, 3, 1, 0, 3];
+var league = lg.map(function (r, i) {
+var me = r[0] === 8;
+return { place: r[0], name: en ? lgEn[i] : r[1], race: v.races[lgRace[i]], pts: r[2], w: Math.round(100 * r[2] / 20) + '%', bar: me ? c.acc : c.fg, weight: me ? 700 : 400, bg: me ? c.track : 'transparent', gap: r[0] === 7 };
+});
+var teams = v.teamRows.map(function (r, i) { return { name: r[0], val: r[1].toFixed(1), w: Math.round(100 * r[1] / 5) + '%', bar: i === 2 ? c.acc : c.fg, weight: i === 2 ? 700 : 400 }; });
+var keys = ['h', 'm', 'g', 'e', 'd'];
+var solo = s.mode === 'solo';
+var mk = function (code, i) {
+var on = s.mode === code;
+return { label: v.modes[i], on: on, bg: on ? c.fg : 'transparent', fg: on ? c.bg : c.fg, pick: function () { self.setState({ mode: code }); } };
+};
+return {
+t: t, c: c, v: v, level: 4, xpText: '60 / 250', xpW: '24%',
+modes: [mk('solo', 0), mk('friends', 1), mk('all', 2)],
+isSolo: solo, isFriends: s.mode === 'friends', isAll: s.mode === 'all', notSolo: !solo,
+members: members, slots: slots, feed: feed, league: league, teams: teams,
+duelMe: { w: '40%', pts: 14 }, duelOp: { w: '49%', pts: 17 },
+gNow: grid([4, 5, 3, 2], c.acc), gWas: grid([3, 4, 2, 4, 3, 1, 5], c.dim),
+addRows: v.addRows.map(function (x) { return { text: x }; }),
+seeRows: v.seeRows.map(function (r) { return { label: r[0], val: r[1] }; }),
+visRows: keys.map(function (k, i) { return { label: t.sph[k], color: c[k], val: v.vis[i] }; }),
+myq: v.mq.map(function (q, i) {
+var cur = s.qv[i], cnt = q[1] + v.of + q[2];
+return { name: q[0], count: cnt, w: Math.round(100 * q[1] / q[2]) + '%', slash: cur === 0 ? 'transparent' : 'currentColor',
+seen: cur === 2 ? v.none : v.sees + '«' + (cur === 0 ? q[0] : v.hq[q[3]]) + ' · ' + cnt + '»',
+opts: v.vo.map(function (lab, k) { var on = cur === k; return { label: lab, on: on, bg: on ? c.fg : 'transparent', fg: on ? c.bg : c.fg, pick: function () { var a = s.qv.slice(); a[i] = k; self.setState({ qv: a }); } }; }) };
+}),
+toFriends: function () { self.setState({ mode: 'friends' }); },
+inviteLabel: s.sent.inv ? v.copied : v.invite, invite: send('inv')
+};
+}
+}
+</script>
+</body>
+</html>

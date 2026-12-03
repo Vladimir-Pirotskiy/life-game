@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Игра как плагин herdr — схема</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E8E2D2}a:hover{color:#FFB000}
+</style>
+</helmet>
+<div style="width: 1280px; height: 844px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #121110; color: #E8E2D2; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; line-height: 1.5">
+<div style="flex: none; display: flex; justify-content: space-between; gap: 16px; color: #A39C8A; font-size: 13px"><div>herdr · схема, не настоящий вид его интерфейса</div><div>плагин life: своя панель · автозапись сессий · уведомления</div></div>
+<div style="flex: 1; min-height: 0; display: flex; gap: 12px">
+<div style="flex: 1.7; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<section style="flex: 1.4; min-width: 0; min-height: 0; box-sizing: border-box; border: 1px solid #34312B; display: flex; flex-direction: column">
+<div style="flex: none; padding: 6px 12px; border-bottom: 1px solid #34312B; color: #A39C8A; font-size: 13px">агент 1 · проект</div>
+<div style="flex: 1; min-height: 0; padding: 12px; display: flex; flex-direction: column; overflow: hidden">
+<div style="white-space: pre"><span style="color: #A39C8A">[ПАНЕЛЬ АГЕНТА — здесь идёт твоя работа]</span></div>
+<div style="white-space: pre"></div>
+<div style="white-space: pre"><span style="color: #A39C8A">агент работает над задачей…</span></div>
+</div>
+</section>
+<section style="flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; border: 1px solid #34312B; display: flex; flex-direction: column">
+<div style="flex: none; padding: 6px 12px; border-bottom: 1px solid #34312B; color: #A39C8A; font-size: 13px">агент 2 · проект</div>
+<div style="flex: 1; min-height: 0; padding: 12px; display: flex; flex-direction: column; overflow: hidden">
+<div style="white-space: pre"><span style="color: #A39C8A">[ПАНЕЛЬ АГЕНТА]</span></div>
+<div style="white-space: pre"></div>
+<div style="white-space: pre"><span style="color: #A39C8A">агент закончил · ждёт тебя</span></div>
+</div>
+</section>
+</div>
+<section style="flex: 1; min-width: 0; min-height: 0; box-sizing: border-box; border: 1px solid #34312B; display: flex; flex-direction: column">
+<div style="flex: none; padding: 6px 12px; border-bottom: 1px solid #34312B; color: #A39C8A; font-size: 13px">life · плагин</div>
+<div style="flex: 1; min-height: 0; padding: 12px; display: flex; flex-direction: column; overflow: hidden">
+<div style="white-space: pre"><span style="color: #FFB000; font-weight: 700">life</span> · день 1 · ур. 1 (haiku) · 60/100 xp</div>
+<div style="white-space: pre"></div>
+<div style="white-space: pre"><span style="color: #A39C8A"># авто, из herdr</span></div>
+<div style="white-space: pre">  <span style="color: #A39C8A">14:10</span>  сессия с агентом 48 мин</div>
+<div style="white-space: pre">  <span style="color: #FFB000; font-weight: 700">эффективность · +40 xp</span></div>
+<div style="white-space: pre"></div>
+<div style="white-space: pre"><span style="color: #FFB000; font-weight: 700">›</span> попрыгал 12 минут</div>
+<div style="white-space: pre">  <span style="color: #FFB000; font-weight: 700">здоровье · +30 xp</span></div>
+<div style="white-space: pre"></div>
+<div style="white-space: pre"><span style="color: #A39C8A"># квест дня</span></div>
+<div style="white-space: pre-wrap">  осталась медитация, 5–10 минут</div>
+<div style="white-space: pre"></div>
+<div style="white-space: pre"><span style="color: #A39C8A">  пусто сегодня: осознанность,</span></div>
+<div style="white-space: pre"><span style="color: #A39C8A">  деньги, развитие</span></div>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 1ch"><span style="color: #FFB000; font-weight: 700">›</span><span aria-hidden="true" style="width: 9px; height: 18px; background: #FFB000"></span></div>
+</div>
+</section>
+</div>
+<div style="flex: none; align-self: flex-end; padding: 10px 14px; border: 1px solid #FFB000; color: #FFB000; font-weight: 700">life: агент закончил — 5 минут на медитацию закроют квест дня</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

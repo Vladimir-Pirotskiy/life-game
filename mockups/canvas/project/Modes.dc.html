@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Life — режимы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;600&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+::selection{background:#F3D2C4;color:#171614}
+input{caret-color:#C2481F;outline:none}
+input::placeholder{color:inherit;opacity:.6}
+button:focus-visible,a:focus-visible{outline:2px solid #C2481F;outline-offset:2px}
+.field:focus-within{border-color:#C2481F !important}
+.tap{transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .2s}
+.tap:hover{opacity:.82}
+.tap:active{transform:scale(.97)}
+.nav:hover{background:rgba(127,118,100,.14)}
+.num{font-variant-numeric:tabular-nums}
+.scroll{scrollbar-width:thin;scrollbar-color:rgba(127,118,100,.4) transparent}
+@media (prefers-reduced-motion: reduce){.tap{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 48px 56px; display: flex; flex-direction: column; gap: 36px; background: {{c.bg}}; color: {{c.fg}}; font-family: 'Golos Text', system-ui, sans-serif; font-size: 16px; line-height: 1.45">
+<header style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+<h1 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 44px; font-weight: 500; line-height: 1.1; letter-spacing: -0.015em">{{v.title}}</h1>
+<div style="font-size: 17px; color: {{c.dim}}; text-wrap: pretty">{{v.sub}}</div>
+</header>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 40px; border-top: 1px solid {{c.fg}}">
+<sc-for list="{{ cols }}" as="m" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 24px 0">
+<div style="display: flex; align-items: center; gap: 14px">
+<div aria-hidden="true" style="flex: none; position: relative; width: 48px; height: 48px"><sc-for list="{{ m.rings }}" as="r" hint-placeholder-count="3"><span style="position: absolute; left: {{r.off}}; top: {{r.off}}; width: {{r.size}}; height: {{r.size}}; box-sizing: border-box; border-radius: 50%; border: {{r.border}}; background: {{r.bg}}"></span></sc-for></div>
+<div style="display: flex; flex-direction: column"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1.2">{{m.name}}</h2><div style="font-size: 13px; color: {{c.dim}}">{{m.need}}</div></div>
+</div>
+<div style="font-weight: 600; text-wrap: pretty">{{m.lead}}</div>
+<ul style="margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 6px; color: {{c.dim}}"><sc-for list="{{ m.items }}" as="i" hint-placeholder-count="3"><li style="text-wrap: pretty">{{i.text}}</li></sc-for></ul>
+</section>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ rules }}" as="r" hint-placeholder-count="5">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 32px; padding: 14px 0; border-top: 1px solid {{c.line}}"><h3 style="flex: 0 0 180px; margin: 0; font-family: 'Literata', Georgia, serif; font-size: 19px; font-weight: 600; line-height: 1.3">{{r.name}}</h3><div style="flex: 1 1 420px; min-width: 0; max-width: 72ch; text-wrap: pretty">{{r.text}}</div></div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["Русский","English"],"default":"Русский"},"theme":{"editor":"enum","options":["светлая","тёмная"],"default":"светлая"},"$preview":{"width":1280,"height":844}}'>
+class Component extends DCLogic {
+
+lang() {
+var s = this.state || {};
+return s.lang || ((this.props.lang ?? 'Русский') === 'English' ? 'en' : 'ru');
+}
+colors() {
+var light = ((this.state || {}).theme || (this.props.theme ?? 'светлая')) !== 'тёмная';
+return light
+? { bg: '#FAF8F3', card: '#FFFFFF', fg: '#171614', dim: '#615D54', line: '#E6E1D6', acc: '#C2481F', accFg: '#FFFFFF', track: '#EEEAE0',
+h: '#008A6E', m: '#6A4CE2', g: '#C98500', e: '#257DE0', d: '#E24D8B', shadow: '0 1px 2px rgba(23,22,20,0.05), 0 12px 28px -16px rgba(23,22,20,0.18)' }
+: { bg: '#171614', card: '#211F1C', fg: '#F3F0E8', dim: '#A9A498', line: '#36332E', acc: '#FF8A5C', accFg: '#171614', track: '#2C2A26',
+h: '#00A888', m: '#9887EF', g: '#D28E05', e: '#338CED', d: '#E24D8B', shadow: '0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -16px rgba(0,0,0,0.6)' };
+}
+dict(L) {
+return L === 'en' ? {
+today: 'Today', progress: 'Progress', quests: 'Quests', hero: 'Hero', people: 'People', sections: 'Sections',
+hello: 'Good afternoon, Vova', date: 'Thursday, December 3 · day 1',
+name: 'Vova', role: 'Normie wanderer', level: 'Level', toNext: 'XP to the next level',
+quest: 'Quest of the day', q1: 'Jump rope', q2: 'Meditate for 5–10 minutes', qDone: 'Done · +50 XP added', qLeft: 'Both steps close the quest',
+woke: 'Woke up', ate: 'Had breakfast', min: 'min', undo: 'Undo', ask: 'Logged. Which sphere is it?',
+act: { wake: 'Wake-up', meal: 'Breakfast', rope: 'Jump rope', med: 'Meditation', mood: 'Mood check', save: 'Saved money', spend: 'Expenses logged', learn: 'Learning', work: 'Focused work', other: 'Logged', cv: 'Résumé', apply: 'Job application', prep: 'Interview prep', net: 'Networking' },
+sph: { h: 'Health', m: 'Mindfulness', g: 'Money', e: 'Efficiency', d: 'Growth' },
+chips: ['jumped rope 10 min', 'meditated 10 min', 'logged expenses', 'applied to a job'],
+voiceSample: 'jumped rope 12 min and meditated 10 min',
+ph: 'What did you do?', phLong: 'What did you do? For example: jumped rope 12 min',
+say: 'Speak', send: 'Log it', listening: 'Listening… say what you did', cancel: 'Cancel', done: 'Done',
+balance: 'Balance today', of5: ' of 5 spheres', emptyNow: 'Empty so far: ', allFive: 'All five spheres — a balanced day',
+active: function (n) { return 'Active ' + n + ' of the last 14 days'; },
+langLabel: 'Language', settings: 'Settings', visFor: 'The squad sees: ', visOpts: ['name and progress', 'progress only', 'nothing'], visHint: 'Change what the squad sees', job: 'Job search', jobNote: 'Quest of the week · +200 XP', jobOf: ' of 4 steps', jobSteps: ['Update the résumé', 'Five applications', 'An hour of interview prep', 'Message one contact'],
+pTitle: 'Progress', demo: 'Sample data: this is how the screen looks after five weeks',
+cal: 'Calendar', calNote: 'Each day is a ring of five spheres. A closed ring is a balanced day',
+bars: 'XP per day', barsNote: 'The last 14 days, by sphere',
+weeks: 'Shape of the weeks', weeksNote: 'The more even the pentagon, the more balanced the week',
+wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], mon: ['Nov', 'Dec'],
+dayLabel: function (d, m) { return m + ' ' + d; },
+facts: function (lv, total, act, best) { return 'Level ' + lv + ' · ' + total + ' XP in total · active ' + act + ' of the last 14 days · most balanced day: ' + best; },
+thisWeek: 'this week', rest: 'rest day',
+stLevel: 'level', stTotal: 'XP in total', stActive: 'active days of 14', stFull: 'days with all five spheres', toNext2: 'to level', best: 'best: ', perWeek: 'this week',
+sphW: 'Spheres, last 7 days', sphWNote: 'Compared with the 7 days before', same: 'same',
+lag: function (n, d) { return n + ' is lagging: ' + d + ' days of the last 7. One small step a day evens out the shape.'; },
+barsAll: 'XP per day', barsAllNote: 'Since November 2, by sphere',
+jobH: 'Job search', jobHNote: 'How the long quest is going',
+jobRows: [['Résumé updated', 'Nov 24', true], ['Applications sent', '7', true], ['Interview prep', '2 h', true], ['Interview', 'Dec 5', false]]
+} : {
+today: 'Сегодня', progress: 'Прогресс', quests: 'Квесты', hero: 'Герой', people: 'Люди', sections: 'Разделы',
+hello: 'Добрый день, Вова', date: 'Четверг, 3 декабря · день 1',
+name: 'Вова', role: 'Нормис-странник', level: 'Уровень', toNext: 'XP до следующего уровня',
+quest: 'Квест дня', q1: 'Скакалка', q2: 'Медитация 5–10 минут', qDone: 'Пройден · +50 XP начислено', qLeft: 'Оба шага закрывают квест',
+woke: 'Проснулся', ate: 'Позавтракал', min: 'мин', undo: 'Отменить', ask: 'Записал. К какой сфере это отнести?',
+act: { wake: 'Подъём', meal: 'Завтрак', rope: 'Скакалка', med: 'Медитация', mood: 'Настроение', save: 'Отложил деньги', spend: 'Учёт расходов', learn: 'Учёба', work: 'Работа в фокусе', other: 'Записано', cv: 'Резюме', apply: 'Отклик на вакансию', prep: 'Подготовка к интервью', net: 'Нетворкинг' },
+sph: { h: 'Здоровье', m: 'Осознанность', g: 'Деньги', e: 'Эффективность', d: 'Развитие' },
+chips: ['скакалка 10 мин', 'медитация 10 мин', 'записал расходы', 'откликнулся на вакансию'],
+voiceSample: 'попрыгал 12 минут и помедитировал 10 минут',
+ph: 'Что ты сделал?', phLong: 'Что ты сделал? Например: попрыгал 12 минут',
+say: 'Сказать голосом', send: 'Записать', listening: 'Слушаю… скажи, что сделал', cancel: 'Отмена', done: 'Готово',
+balance: 'Баланс сегодня', of5: ' из 5 сфер', emptyNow: 'Пока пусто: ', allFive: 'Все пять сфер — ровный день',
+active: function (n) { return 'Активных дней: ' + n + ' из последних 14'; },
+langLabel: 'Язык', settings: 'Настройки', visFor: 'Отряд видит: ', visOpts: ['название и прогресс', 'только прогресс', 'ничего'], visHint: 'Изменить, что видит отряд', job: 'Поиск работы', jobNote: 'Квест недели · +200 XP', jobOf: ' из 4 шагов', jobSteps: ['Обновить резюме', 'Пять откликов', 'Час подготовки к интервью', 'Написать одному знакомому'],
+pTitle: 'Прогресс', demo: 'Пример данных: так экран выглядит через пять недель',
+cal: 'Календарь', calNote: 'Каждый день — кольцо из пяти сфер. Замкнутое кольцо — ровный день',
+bars: 'XP по дням', barsNote: 'Последние 14 дней, по сферам',
+weeks: 'Форма недель', weeksNote: 'Чем ровнее пятиугольник, тем сбалансированнее неделя',
+wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], mon: ['ноября', 'декабря'],
+dayLabel: function (d, m) { return d + ' ' + m; },
+facts: function (lv, total, act, best) { return 'Уровень ' + lv + ' · всего ' + total + ' XP · активных дней ' + act + ' из последних 14 · самый ровный день — ' + best; },
+thisWeek: 'эта неделя', rest: 'день отдыха',
+stLevel: 'уровень', stTotal: 'XP всего', stActive: 'активных дней из 14', stFull: 'дней со всеми пятью сферами', toNext2: 'до уровня', best: 'лучший: ', perWeek: 'за эту неделю',
+sphW: 'Сферы за 7 дней', sphWNote: 'По сравнению с прошлыми 7 днями', same: 'так же',
+lag: function (n, d) { return n + ' отстаёт: ' + d + ' дн. из последних 7. Один маленький шаг в день выровняет форму.'; },
+barsAll: 'XP по дням', barsAllNote: 'С 2 ноября, по сферам',
+jobH: 'Поиск работы', jobHNote: 'Как идёт длинный квест',
+jobRows: [['Резюме обновлено', '24 ноя', true], ['Откликов отправлено', '7', true], ['Подготовка к интервью', '2 ч', true], ['Интервью', '5 дек', false]]
+};
+}
+pent(cx, cy, R, vals) {
+return vals.map(function (v, i) {
+var ang = (-90 + 72 * i) * Math.PI / 180;
+return { x: cx + R * v * Math.cos(ang), y: cy + R * v * Math.sin(ang) };
+});
+}
+pstr(pts) {
+return pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+}
+shell(L) {
+var self = this;
+var on = function (code) {
+var a = L === code;
+var c = self.colors();
+return { on: a, bg: a ? c.fg : 'transparent', fg: a ? c.bg : c.fg, pick: function () { self.setState({ lang: code }); } };
+};
+var o = L === 'ru' ? 'en' : 'ru';
+return { ru: on('ru'), en: on('en'), other: { label: o.toUpperCase(), pick: function () { self.setState({ lang: o }); } } };
+}
+
+renderVals() {
+var L = this.lang(), t = this.dict(L), c = this.colors(), en = L === 'en';
+var v = en ? {
+title: 'One game, three modes', sub: 'The hero, the log and the XP are the same. A mode only decides who you play with. Each next mode includes the previous one.',
+cols: [
+['Solo', 'Only you. No account, the data stays on the device.', ['Your rival is your own last week, the ghost', 'Quests of the day and of the week', 'The agent and voice work the same']],
+['With friends', 'A squad of up to 6 people, by invite code.', ['A shared quest of the week: the reward goes to everyone', 'A weekly duel, one on one', 'A feed, high fives and a cheer for whoever went quiet']],
+['With everyone', 'Plus a weekly league of 20 players of your pace.', ['The first five move up, nobody moves down', 'Race teams: average rhythm per day', 'Your squad stays with you']]
+],
+rules: [
+['Rhythm', 'One point for each sphere you closed in a day: at most 5 a day and 35 a week. People are compared by rhythm, not XP, so extra entries give nothing.'],
+['No penalties', 'Lose a duel or miss the squad quest and you lose nothing. A skipped day does not reset your progress.'],
+['Privacy', 'Others see your level, race, rhythm and the shape of the week. Nobody sees the text of entries. Any sphere can be hidden: it counts toward rhythm but is not shown. A single quest or task can be hidden too: the squad sees its progress without the name, or nothing at all.'],
+['Switching', 'The mode changes in Settings at any moment. Playing with people needs an account, one for the terminal, the web and the phone. Back in solo, the squad stops receiving your events.'],
+['Trust', 'Nobody checks entries: the game runs on trust. So the league has no prizes, only the move up.']
+],
+needs: ['no account', 'account', 'account']
+} : {
+title: 'Одна игра, три режима', sub: 'Герой, журнал и XP одни и те же. Режим решает только, с кем ты играешь. Каждый следующий режим включает предыдущий.',
+cols: [
+['Один', 'Только ты. Без аккаунта, данные остаются на устройстве.', ['Соперник — твоя прошлая неделя, призрак', 'Квесты дня и недели', 'Агент и голос работают так же']],
+['С друзьями', 'Отряд до 6 человек, по коду приглашения.', ['Общий квест недели: награда каждому', 'Дуэль недели, один на один', 'Лента, «дать пять» и «подбодрить» того, кто затих']],
+['Со всеми', 'Плюс недельная лига из 20 игроков твоего темпа.', ['Первые пять переходят выше, вниз не опускается никто', 'Команды рас: средний ритм в день', 'Отряд остаётся с тобой']]
+],
+rules: [
+['Ритм', 'Одно очко за каждую сферу, которую ты закрыл за день: не больше 5 в день и 35 в неделю. Людей сравниваем по ритму, а не по XP, поэтому лишние записи ничего не дают.'],
+['Без штрафов', 'Проиграл дуэль или отряд не закрыл квест — ты ничего не теряешь. Пропущенный день не обнуляет прогресс.'],
+['Приватность', 'Другие видят уровень, расу, ритм и форму недели. Текст записей не видит никто. Любую сферу можно скрыть: она идёт в ритм, но не показывается. Отдельный квест или задачу тоже можно скрыть: отряд увидит прогресс без названия или не увидит ничего.'],
+['Переключение', 'Режим меняется в настройках в любой момент. Для игры с людьми нужен аккаунт, один на терминал, веб и телефон. Вернулся в одиночный — отряд перестаёт получать твои события.'],
+['Доверие', 'Записи никто не проверяет: игра на доверии. Поэтому в лиге нет призов, только переход выше.']
+],
+needs: ['без аккаунта', 'аккаунт', 'аккаунт']
+};
+var marks = [[1, 0, 0], [1, 1, 0], [1, 1, 1]];
+return {
+t: t, c: c, v: v,
+cols: v.cols.map(function (x, i) {
+return { name: x[0], lead: x[1], need: v.needs[i], items: x[2].map(function (y) { return { text: y }; }),
+rings: marks[i].map(function (m, k) { return { size: (14 + k * 12) + 'px', off: (17 - k * 6) + 'px', border: m ? '1.5px solid ' + c.fg : '1.5px dashed ' + c.line, bg: m && k === 0 ? c.acc : 'transparent' }; }) };
+}),
+rules: v.rules.map(function (x) { return { name: x[0], text: x[1] }; })
+};
+}
+}
+</script>
+</body>
+</html>

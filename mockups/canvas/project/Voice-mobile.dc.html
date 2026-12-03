@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Life — голосовой разговор, телефон</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;600&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+::selection{background:#F3D2C4;color:#171614}
+input{caret-color:#C2481F;outline:none}
+input::placeholder{color:inherit;opacity:.6}
+button:focus-visible,a:focus-visible{outline:2px solid #C2481F;outline-offset:2px}
+.field:focus-within{border-color:#C2481F !important}
+.tap{transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .2s}
+.tap:hover{opacity:.82}
+.tap:active{transform:scale(.97)}
+.nav:hover{background:rgba(127,118,100,.14)}
+.num{font-variant-numeric:tabular-nums}
+.scroll{scrollbar-width:thin;scrollbar-color:rgba(127,118,100,.4) transparent}
+@media (prefers-reduced-motion: reduce){.tap{transition:none}}
+@keyframes breathe{0%,100%{transform:scale(.96)}50%{transform:scale(1.04)}}
+@keyframes orbit{from{transform:rotate(0deg) translateX(var(--r))}to{transform:rotate(360deg) translateX(var(--r))}}
+@keyframes wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes dot{0%,100%{transform:scale(.14)}50%{transform:scale(var(--a))}}
+.dot{transform:scale(var(--a));animation:dot 1s ease-in-out infinite}
+.wv{animation:wave .9s ease-in-out infinite;transform-origin:center}
+@media (prefers-reduced-motion: reduce){.dot{animation:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 16px 10px; display: flex; flex-direction: column; gap: 14px; background: {{c.bg}}; color: {{c.fg}}; font-family: 'Golos Text', system-ui, sans-serif; font-size: 15px; line-height: 1.45">
+<header style="flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 26px; font-weight: 500; line-height: 1.15; letter-spacing: -0.01em">{{v.title}}</h1>
+<div class="num" style="font-size: 13px; color: {{c.dim}}">{{v.sub}}</div>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" class="tap" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid {{c.line}}; background: transparent; color: {{c.fg}}; font-family: inherit; font-size: 14px; cursor: pointer">{{v.text}}</button>
+<a href="#" class="tap" aria-label="{{t.settings}}" style="flex: none; width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 1px solid {{c.line}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 5.5h7M13 5.5h3M2 12.5h3M9 12.5h7"></path><circle cx="11" cy="5.5" r="2"></circle><circle cx="7" cy="12.5" r="2"></circle></svg></a>
+</div>
+</header>
+
+<div style="flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 8px">
+<button type="button" class="tap" onClick="{{ next }}" aria-label="{{v.tap}}" style="width: 338px; height: 156px; padding: 0; border: 0; background: transparent; display: grid; grid-template-columns: repeat(26, 13px); grid-auto-rows: 13px; align-content: center; justify-content: center; cursor: pointer">
+<sc-for list="{{ petals }}" as="p" hint-placeholder-count="286"><span class="dot" style="width: 11px; height: 11px; margin: 1px; border-radius: 50%; background: {{p.color}}; --a: {{p.a}}; animation-duration: {{p.dur}}; animation-delay: {{p.delay}}"></span></sc-for>
+</button>
+<div aria-live="polite" style="font-weight: 600">{{state}}</div>
+</div>
+
+<section style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px">
+<div style="color: {{c.dim}}; text-wrap: pretty">{{v.q}}</div>
+<div style="font-family: 'Literata', Georgia, serif; font-size: 21px; font-weight: 500; line-height: 1.3; text-wrap: pretty">{{v.heard}}<span style="color: {{c.dim}}">{{v.interim}}</span></div>
+<div style="display: flex; flex-direction: column; border-top: 1px solid {{c.line}}">
+<div style="min-height: 40px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid {{c.line}}"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{c.h}}"></span><span style="font-weight: 500">{{v.r1}}</span><span style="color: {{c.dim}}">{{v.s1}}</span><span class="num" style="margin-left: auto; font-weight: 700">+30 XP</span></div>
+<div style="min-height: 40px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid {{c.line}}"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{c.m}}"></span><span style="font-weight: 500">{{v.r2}}</span><span style="color: {{c.dim}}">{{v.s2}}</span><span class="num" style="margin-left: auto; font-weight: 700">+20 XP</span></div>
+</div>
+<div style="text-wrap: pretty">{{v.a}}</div>
+</section>
+
+<div style="flex: none; display: flex; align-items: center; gap: 10px; padding-bottom: 8px">
+<button type="button" class="tap" style="flex: 1; min-height: 52px; border-radius: 26px; border: 1px solid {{c.line}}; background: transparent; color: {{c.fg}}; font-family: inherit; font-size: 15px; cursor: pointer">{{v.undo}}</button>
+<button type="button" class="tap" aria-label="{{v.mute}}" style="flex: none; width: 60px; height: 60px; border: 0; border-radius: 50%; background: {{c.fg}}; color: {{c.bg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2" width="5" height="9" rx="2.5"></rect><path d="M3.5 9a5.5 5.5 0 0 0 11 0M9 14.5V16.5"></path></svg></button>
+<button type="button" class="tap" style="flex: 1; min-height: 52px; border-radius: 26px; border: 0; background: {{c.acc}}; color: {{c.accFg}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{v.end}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["Русский","English"],"default":"Русский"},"theme":{"editor":"enum","options":["светлая","тёмная"],"default":"светлая"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+
+lang() {
+var s = this.state || {};
+return s.lang || ((this.props.lang ?? 'Русский') === 'English' ? 'en' : 'ru');
+}
+colors() {
+var light = ((this.state || {}).theme || (this.props.theme ?? 'светлая')) !== 'тёмная';
+return light
+? { bg: '#FAF8F3', card: '#FFFFFF', fg: '#171614', dim: '#615D54', line: '#E6E1D6', acc: '#C2481F', accFg: '#FFFFFF', track: '#EEEAE0',
+h: '#008A6E', m: '#6A4CE2', g: '#C98500', e: '#257DE0', d: '#E24D8B', shadow: '0 1px 2px rgba(23,22,20,0.05), 0 12px 28px -16px rgba(23,22,20,0.18)' }
+: { bg: '#171614', card: '#211F1C', fg: '#F3F0E8', dim: '#A9A498', line: '#36332E', acc: '#FF8A5C', accFg: '#171614', track: '#2C2A26',
+h: '#00A888', m: '#9887EF', g: '#D28E05', e: '#338CED', d: '#E24D8B', shadow: '0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -16px rgba(0,0,0,0.6)' };
+}
+dict(L) {
+return L === 'en' ? {
+today: 'Today', progress: 'Progress', quests: 'Quests', hero: 'Hero', people: 'People', sections: 'Sections',
+hello: 'Good afternoon, Vova', date: 'Thursday, December 3 · day 1',
+name: 'Vova', role: 'Normie wanderer', level: 'Level', toNext: 'XP to the next level',
+quest: 'Quest of the day', q1: 'Jump rope', q2: 'Meditate for 5–10 minutes', qDone: 'Done · +50 XP added', qLeft: 'Both steps close the quest',
+woke: 'Woke up', ate: 'Had breakfast', min: 'min', undo: 'Undo', ask: 'Logged. Which sphere is it?',
+act: { wake: 'Wake-up', meal: 'Breakfast', rope: 'Jump rope', med: 'Meditation', mood: 'Mood check', save: 'Saved money', spend: 'Expenses logged', learn: 'Learning', work: 'Focused work', other: 'Logged', cv: 'Résumé', apply: 'Job application', prep: 'Interview prep', net: 'Networking' },
+sph: { h: 'Health', m: 'Mindfulness', g: 'Money', e: 'Efficiency', d: 'Growth' },
+chips: ['jumped rope 10 min', 'meditated 10 min', 'logged expenses', 'applied to a job'],
+voiceSample: 'jumped rope 12 min and meditated 10 min',
+ph: 'What did you do?', phLong: 'What did you do? For example: jumped rope 12 min',
+say: 'Speak', send: 'Log it', listening: 'Listening… say what you did', cancel: 'Cancel', done: 'Done',
+balance: 'Balance today', of5: ' of 5 spheres', emptyNow: 'Empty so far: ', allFive: 'All five spheres — a balanced day',
+active: function (n) { return 'Active ' + n + ' of the last 14 days'; },
+langLabel: 'Language', settings: 'Settings', visFor: 'The squad sees: ', visOpts: ['name and progress', 'progress only', 'nothing'], visHint: 'Change what the squad sees', job: 'Job search', jobNote: 'Quest of the week · +200 XP', jobOf: ' of 4 steps', jobSteps: ['Update the résumé', 'Five applications', 'An hour of interview prep', 'Message one contact'],
+pTitle: 'Progress', demo: 'Sample data: this is how the screen looks after five weeks',
+cal: 'Calendar', calNote: 'Each day is a ring of five spheres. A closed ring is a balanced day',
+bars: 'XP per day', barsNote: 'The last 14 days, by sphere',
+weeks: 'Shape of the weeks', weeksNote: 'The more even the pentagon, the more balanced the week',
+wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], mon: ['Nov', 'Dec'],
+dayLabel: function (d, m) { return m + ' ' + d; },
+facts: function (lv, total, act, best) { return 'Level ' + lv + ' · ' + total + ' XP in total · active ' + act + ' of the last 14 days · most balanced day: ' + best; },
+thisWeek: 'this week', rest: 'rest day',
+stLevel: 'level', stTotal: 'XP in total', stActive: 'active days of 14', stFull: 'days with all five spheres', toNext2: 'to level', best: 'best: ', perWeek: 'this week',
+sphW: 'Spheres, last 7 days', sphWNote: 'Compared with the 7 days before', same: 'same',
+lag: function (n, d) { return n + ' is lagging: ' + d + ' days of the last 7. One small step a day evens out the shape.'; },
+barsAll: 'XP per day', barsAllNote: 'Since November 2, by sphere',
+jobH: 'Job search', jobHNote: 'How the long quest is going',
+jobRows: [['Résumé updated', 'Nov 24', true], ['Applications sent', '7', true], ['Interview prep', '2 h', true], ['Interview', 'Dec 5', false]]
+} : {
+today: 'Сегодня', progress: 'Прогресс', quests: 'Квесты', hero: 'Герой', people: 'Люди', sections: 'Разделы',
+hello: 'Добрый день, Вова', date: 'Четверг, 3 декабря · день 1',
+name: 'Вова', role: 'Нормис-странник', level: 'Уровень', toNext: 'XP до следующего уровня',
+quest: 'Квест дня', q1: 'Скакалка', q2: 'Медитация 5–10 минут', qDone: 'Пройден · +50 XP начислено', qLeft: 'Оба шага закрывают квест',
+woke: 'Проснулся', ate: 'Позавтракал', min: 'мин', undo: 'Отменить', ask: 'Записал. К какой сфере это отнести?',
+act: { wake: 'Подъём', meal: 'Завтрак', rope: 'Скакалка', med: 'Медитация', mood: 'Настроение', save: 'Отложил деньги', spend: 'Учёт расходов', learn: 'Учёба', work: 'Работа в фокусе', other: 'Записано', cv: 'Резюме', apply: 'Отклик на вакансию', prep: 'Подготовка к интервью', net: 'Нетворкинг' },
+sph: { h: 'Здоровье', m: 'Осознанность', g: 'Деньги', e: 'Эффективность', d: 'Развитие' },
+chips: ['скакалка 10 мин', 'медитация 10 мин', 'записал расходы', 'откликнулся на вакансию'],
+voiceSample: 'попрыгал 12 минут и помедитировал 10 минут',
+ph: 'Что ты сделал?', phLong: 'Что ты сделал? Например: попрыгал 12 минут',
+say: 'Сказать голосом', send: 'Записать', listening: 'Слушаю… скажи, что сделал', cancel: 'Отмена', done: 'Готово',
+balance: 'Баланс сегодня', of5: ' из 5 сфер', emptyNow: 'Пока пусто: ', allFive: 'Все пять сфер — ровный день',
+active: function (n) { return 'Активных дней: ' + n + ' из последних 14'; },
+langLabel: 'Язык', settings: 'Настройки', visFor: 'Отряд видит: ', visOpts: ['название и прогресс', 'только прогресс', 'ничего'], visHint: 'Изменить, что видит отряд', job: 'Поиск работы', jobNote: 'Квест недели · +200 XP', jobOf: ' из 4 шагов', jobSteps: ['Обновить резюме', 'Пять откликов', 'Час подготовки к интервью', 'Написать одному знакомому'],
+pTitle: 'Прогресс', demo: 'Пример данных: так экран выглядит через пять недель',
+cal: 'Календарь', calNote: 'Каждый день — кольцо из пяти сфер. Замкнутое кольцо — ровный день',
+bars: 'XP по дням', barsNote: 'Последние 14 дней, по сферам',
+weeks: 'Форма недель', weeksNote: 'Чем ровнее пятиугольник, тем сбалансированнее неделя',
+wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], mon: ['ноября', 'декабря'],
+dayLabel: function (d, m) { return d + ' ' + m; },
+facts: function (lv, total, act, best) { return 'Уровень ' + lv + ' · всего ' + total + ' XP · активных дней ' + act + ' из последних 14 · самый ровный день — ' + best; },
+thisWeek: 'эта неделя', rest: 'день отдыха',
+stLevel: 'уровень', stTotal: 'XP всего', stActive: 'активных дней из 14', stFull: 'дней со всеми пятью сферами', toNext2: 'до уровня', best: 'лучший: ', perWeek: 'за эту неделю',
+sphW: 'Сферы за 7 дней', sphWNote: 'По сравнению с прошлыми 7 днями', same: 'так же',
+lag: function (n, d) { return n + ' отстаёт: ' + d + ' дн. из последних 7. Один маленький шаг в день выровняет форму.'; },
+barsAll: 'XP по дням', barsAllNote: 'С 2 ноября, по сферам',
+jobH: 'Поиск работы', jobHNote: 'Как идёт длинный квест',
+jobRows: [['Резюме обновлено', '24 ноя', true], ['Откликов отправлено', '7', true], ['Подготовка к интервью', '2 ч', true], ['Интервью', '5 дек', false]]
+};
+}
+pent(cx, cy, R, vals) {
+return vals.map(function (v, i) {
+var ang = (-90 + 72 * i) * Math.PI / 180;
+return { x: cx + R * v * Math.cos(ang), y: cy + R * v * Math.sin(ang) };
+});
+}
+pstr(pts) {
+return pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+}
+shell(L) {
+var self = this;
+var on = function (code) {
+var a = L === code;
+var c = self.colors();
+return { on: a, bg: a ? c.fg : 'transparent', fg: a ? c.bg : c.fg, pick: function () { self.setState({ lang: code }); } };
+};
+var o = L === 'ru' ? 'en' : 'ru';
+return { ru: on('ru'), en: on('en'), other: { label: o.toUpperCase(), pick: function () { self.setState({ lang: o }); } } };
+}
+
+renderVals() {
+var self = this;
+var L = this.lang();
+var c = this.colors();
+var t = this.dict(L);
+var light = (this.props.theme ?? 'светлая') !== 'тёмная';
+var ph = (this.state || {}).phase || 0;
+var v = L === 'en' ? {
+title: 'Conversation', sub: 'Claude · 02:14', text: 'Type instead',
+states: ['Listening', 'Thinking', 'Speaking'], tap: 'Tap the flower to see the next state',
+q: 'How was the day? What did you manage after breakfast?',
+heard: 'Jumped rope for twelve minutes and meditated', interim: ' for ten',
+r1: 'Jump rope · 12 min', r2: 'Meditation · 10 min', s1: 'Health', s2: 'Mindfulness',
+a: 'Logged both, the quest of the day is closed. Money and growth are still empty — want a short quest for the evening?',
+undo: 'Undo entry', end: 'End', mute: 'Mute the microphone'
+} : {
+title: 'Разговор', sub: 'Claude · 02:14', text: 'Текстом',
+states: ['Слушаю', 'Думаю', 'Отвечаю'], tap: 'Нажми на цветок, чтобы увидеть следующее состояние',
+q: 'Как прошёл день? Что успел после завтрака?',
+heard: 'Попрыгал двенадцать минут и помедитировал', interim: ' десять',
+r1: 'Скакалка · 12 мин', r2: 'Медитация · 10 мин', s1: 'Здоровье', s2: 'Осознанность',
+a: 'Записал обе, квест дня закрыт. Деньги и развитие пока пустые — придумать короткий квест на вечер?',
+undo: 'Отменить запись', end: 'Завершить', mute: 'Выключить микрофон'
+};
+var keys = ['h', 'm', 'g', 'e', 'd'];
+var speed = [1, 2.2, 0.6][ph];
+var bars = [];
+for (var i = 0; i < 28; i++) {
+var x = Math.sin(i * 12.9898) * 43758.5453; x = x - Math.floor(x);
+bars.push({ h: Math.round(6 + 26 * x * Math.sin(Math.PI * (i + 0.5) / 28)) + 'px', delay: (-(i % 7) * 0.13).toFixed(2) + 's' });
+}
+return {
+t: t, c: c, v: v, sh: this.shell(L),
+state: v.states[ph], listening: ph === 0, notListening: ph !== 0,
+next: function () { self.setState({ phase: (ph + 1) % 3 }); },
+petals: (function () {
+var out = [];
+var dur = [1.1, 2.6, 1.5][ph];
+for (var y = 0; y < 11; y++) for (var x = 0; x < 26; x++) {
+var z = Math.sin(x * 12.9898) * 43758.5453; z = z - Math.floor(z);
+var col = 0.35 + 0.65 * z * Math.sin(Math.PI * (x + 0.5) / 26);
+var dy = Math.abs(y - 5);
+var a = Math.max(0.12, Math.min(1, col * 1.25 - dy * 0.17));
+if (ph === 1) a = Math.max(0.12, 0.95 - Math.abs(Math.sqrt((x - 12.5) * (x - 12.5) + dy * dy * 4) - 6) * 0.2);
+var delay = ph === 1 ? -(Math.atan2(y - 5, x - 12.5) / (Math.PI * 2) + 1) * dur : -(x * 0.06 + dy * 0.09 + z * 0.3) % dur;
+out.push({ a: a.toFixed(2), color: a > 0.8 ? c.acc : c.fg, dur: dur + 's', delay: delay.toFixed(2) + 's' });
+}
+return out;
+})(),
+bars: bars
+};
+}
+}
+</script>
+</body>
+</html>

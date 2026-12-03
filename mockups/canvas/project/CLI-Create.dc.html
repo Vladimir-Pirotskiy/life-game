@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Игра в терминале — создание героя</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E8E2D2}a:hover{color:#FFB000}
+</style>
+</helmet>
+<div style="width: 900px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #121110; color: #E8E2D2; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; line-height: 1.5">
+
+<div style="flex: none; padding: 10px 20px; border-bottom: 1px solid #34312B; color: #A39C8A; font-size: 13px; text-align: center">life — терминал — 96×32</div>
+
+<div style="flex: 1; min-height: 0; padding: 16px 24px; display: flex; flex-direction: column">
+<div style="white-space: pre"><span style="color: #A39C8A">~ $</span> life new</div>
+
+<div style="white-space: pre; padding-top: 12px">как тебя зовут?</div>
+<div style="white-space: pre"><span style="color: #FFB000; font-weight: 700">›</span> вова</div>
+
+<div style="white-space: pre-wrap; padding-top: 14px; color: #A39C8A"># путь — какая сфера даёт главные квесты</div>
+<div style="white-space: pre">  1  воин      здоровье: спорт, сон, еда</div>
+<div style="white-space: pre">  2  монах     осознанность: медитация, настроение</div>
+<div style="white-space: pre">  3  мастер    эффективность: задачи, фокус</div>
+<div style="white-space: pre">  4  купец     деньги: учёт, накопления</div>
+<div style="white-space: pre">  5  учёный    развитие: учёба, чтение</div>
+<div style="white-space: pre; background: #FFB000; color: #121110; font-weight: 700">  6  странник  баланс: квесты всегда в отстающей сфере     </div>
+<div style="white-space: pre"><span style="color: #FFB000; font-weight: 700">›</span> 6</div>
+
+<div style="white-space: pre-wrap; padding-top: 14px; color: #A39C8A"># раса — за что ты получаешь бонус</div>
+<div style="white-space: pre">  1  нормис      универсал: бонус за день, где задеты 3 сферы и больше</div>
+<div style="white-space: pre">  2  вайбкодер   поток: бонус за сессию от 45 минут без перерыва</div>
+<div style="white-space: pre">  3  криптан     учёт: бонус за расходы, записанные 7 дней подряд из 7</div>
+<div style="white-space: pre">  4  хипстер     новизна: бонус за действие, которого у тебя ещё не было</div>
+<div style="white-space: pre">  5  инфлюенсер  свидетель: бонус, когда рассказал кому-то, что сделал</div>
+<div style="white-space: pre">  6  бали-гуру   утро: бонус за практику до завтрака</div>
+<div style="white-space: pre">  7  падельщик   компания: бонус за спорт вместе с другими</div>
+<div style="white-space: pre">  8  сдвгшник    старт: засчитываются даже 5 минут — главное начать</div>
+<div style="padding-top: 2px; display: flex; align-items: center; gap: 1ch"><span style="color: #FFB000; font-weight: 700">›</span><span aria-hidden="true" style="width: 9px; height: 18px; background: #FFB000"></span></div>
+
+<div style="margin-top: auto; padding-top: 12px; border-top: 1px solid #34312B; color: #A39C8A; white-space: pre-wrap">путь и расу можно сменить в начале каждого месяца · штрафов нет ни у кого</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

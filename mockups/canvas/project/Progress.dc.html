@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Life — прогресс, веб</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;600&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+::selection{background:#F3D2C4;color:#171614}
+input{caret-color:#C2481F;outline:none}
+input::placeholder{color:inherit;opacity:.6}
+button:focus-visible,a:focus-visible{outline:2px solid #C2481F;outline-offset:2px}
+.field:focus-within{border-color:#C2481F !important}
+.tap{transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .2s}
+.tap:hover{opacity:.82}
+.tap:active{transform:scale(.97)}
+.nav:hover{background:rgba(127,118,100,.14)}
+.num{font-variant-numeric:tabular-nums}
+.scroll{scrollbar-width:thin;scrollbar-color:rgba(127,118,100,.4) transparent}
+@media (prefers-reduced-motion: reduce){.tap{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: {{c.bg}}; color: {{c.fg}}; font-family: 'Golos Text', system-ui, sans-serif; font-size: 16px; line-height: 1.45">
+<aside style="flex: 0 0 220px; box-sizing: border-box; padding: 28px 20px 24px; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column; gap: 28px">
+<div style="padding: 0 12px; font-family: 'Literata', Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em">Life</div>
+<nav aria-label="{{t.sections}}" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.today}}</a>
+<a href="#" aria-current="page" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; background: {{c.track}}; font-weight: 600">{{t.progress}}</a>
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.quests}}</a>
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.people}}</a>
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.hero}}</a>
+</nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 12px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column">
+<div style="font-family: 'Literata', Georgia, serif; font-size: 19px; font-weight: 600; line-height: 1.2">{{t.name}}</div>
+<div style="font-size: 13px; color: {{c.dim}}">{{t.role}}</div>
+</div>
+<div aria-hidden="true" style="height: 4px; border-radius: 2px; background: {{c.track}}"><div style="width: {{xpW}}; height: 4px; border-radius: 2px; background: {{c.acc}}; transition: width .6s cubic-bezier(.16,1,.3,1)"></div></div>
+<div class="num" style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600">{{t.level}} {{level}}</span><span style="color: {{c.dim}}">{{xpText}} XP</span></div>
+</div>
+</div>
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.settings}}</a>
+</aside>
+
+<main style="flex: 1 1 560px; min-width: 0; min-height: 100vh; box-sizing: border-box; padding: 40px 40px 40px; display: flex; flex-direction: column; align-items: center">
+<div style="width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px">
+<h1 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.015em">{{t.pTitle}}</h1>
+<div style="font-size: 13px; color: {{c.dim}}">{{t.demo}}</div>
+</header>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<div style="box-sizing: border-box; min-height: 148px; padding: 18px 20px; border-radius: 20px; background: {{c.fg}}; color: {{c.bg}}; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 14px; opacity: 0.75">{{t.stLevel}}</div>
+<div class="num" style="font-family: 'Literata', Georgia, serif; font-size: 52px; font-weight: 500; line-height: 1">{{bento.lv}}</div>
+<div class="num" style="font-size: 13px; opacity: 0.75">{{bento.next}}</div>
+</div>
+<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true" style="flex: none; transform: rotate(-90deg)"><circle cx="42" cy="42" r="34" fill="none" stroke="{{c.bg}}" stroke-opacity="0.18" stroke-width="8"></circle><circle cx="42" cy="42" r="34" fill="none" stroke="{{c.acc}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="{{bento.dash}}"></circle></svg>
+</div>
+<div style="box-sizing: border-box; min-height: 148px; padding: 18px 20px; border-radius: 20px; background: {{c.card}}; border: 1px solid {{c.line}}; display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
+<div style="font-size: 14px; color: {{c.dim}}">{{t.stTotal}}</div>
+<div class="num" style="font-family: 'Literata', Georgia, serif; font-size: 44px; font-weight: 500; line-height: 1">{{bento.total}}</div>
+<div class="num" style="font-size: 13px; font-weight: 600; color: {{c.acc}}">{{bento.week}}</div>
+</div>
+<div style="box-sizing: border-box; min-height: 148px; padding: 18px 20px; border-radius: 20px; background: {{c.card}}; border: 1px solid {{c.line}}; display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
+<div style="font-size: 14px; color: {{c.dim}}">{{t.stActive}}</div>
+<div class="num" style="font-family: 'Literata', Georgia, serif; font-size: 44px; font-weight: 500; line-height: 1">{{bento.act}}</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px"><sc-for list="{{ bento.tiles }}" as="d" hint-placeholder-count="14"><span style="height: 12px; border-radius: 3px; background: {{d.bg}}"></span></sc-for></div>
+</div>
+<div style="box-sizing: border-box; min-height: 148px; padding: 18px 20px; border-radius: 20px; background: {{c.card}}; border: 1px solid {{c.line}}; display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
+<div style="font-size: 14px; color: {{c.dim}}">{{t.stFull}}</div>
+<div style="display: flex; align-items: center; gap: 12px"><div class="num" style="font-family: 'Literata', Georgia, serif; font-size: 44px; font-weight: 500; line-height: 1">{{bento.full}}</div><div aria-hidden="true" style="display: flex; gap: 3px"><sc-for list="{{ bento.fullDots }}" as="f" hint-placeholder-count="5"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{f.color}}"></span></sc-for></div></div>
+<div style="font-size: 13px; color: {{c.dim}}">{{bento.best}}</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 40px 48px">
+<div style="flex: 1 1 380px; min-width: 0; max-width: 440px"><section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{t.cal}}</h2>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{t.calNote}}</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ wd }}" as="w" hint-placeholder-count="7"><div style="font-size: 12px; color: {{c.dim}}; text-align: center">{{w.label}}</div></sc-for>
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="35">
+<div title="{{d.tip}}" style="height: 66px; box-sizing: border-box; border-radius: 14px; border: 1.5px solid {{d.border}}; background: {{c.card}}; display: flex; align-items: center; justify-content: center">
+<div style="position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ d.ring }}" hint-placeholder-val="{{ true }}">
+<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="position: absolute; left: 0; top: 0; transform: rotate(-90deg)">
+<circle cx="24" cy="24" r="15" fill="{{d.fill}}"></circle>
+<sc-for list="{{ d.segs }}" as="g" hint-placeholder-count="5"><circle cx="24" cy="24" r="20" fill="none" stroke="{{g.color}}" stroke-width="5" stroke-linecap="round" stroke-dasharray="21.3 104.4" stroke-dashoffset="{{g.off}}"></circle></sc-for>
+</svg>
+</sc-if>
+<span class="num" style="position: relative; font-size: 13px; line-height: 1; color: {{d.numColor2}}; font-weight: {{d.numWeight}}">{{d.num}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 40px"><section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.2">{{t.sphW}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{t.sphWNote}}</div></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ sph7 }}" as="r" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 64px 52px; align-items: center; gap: 12px; min-height: 40px; border-bottom: 1px solid {{c.line}}">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 15px"><span aria-hidden="true" style="flex: none; width: 9px; height: 9px; border-radius: 50%; background: {{r.color}}"></span>{{r.label}}</div>
+<div aria-hidden="true" style="height: 8px; border-radius: 4px; background: {{c.track}}"><div style="width: {{r.w}}; height: 8px; border-radius: 4px; background: {{r.color}}"></div></div>
+<div class="num" style="font-size: 14px; font-weight: 600; text-align: right">{{r.xp}}</div>
+<div class="num" style="font-size: 13px; color: {{r.dcol}}; text-align: right">{{r.delta}}</div>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 14px; text-wrap: pretty">{{lagLine}}</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.2">{{t.jobH}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{t.jobHNote}}</div></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ jobRows }}" as="r" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 40px; border-bottom: 1px solid {{c.line}}"><span aria-hidden="true" style="flex: none; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{r.border}}; background: {{r.bg}}; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="{{r.mark}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2l2.4 2.4 4.6-5"></path></svg></span><span style="flex: 1">{{r.label}}</span><span class="num" style="font-weight: 600">{{r.val}}</span></div>
+</sc-for>
+</div>
+</section>
+</div>
+</div>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.2">{{t.barsAll}}</h2><div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{t.barsAllNote}}</div></div>
+<div style="display: flex; gap: 8px">
+<div class="num" aria-hidden="true" style="flex: none; width: 24px; height: 168px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; line-height: 1; color: {{c.dim}}; text-align: right"><span style="transform: translateY(-5px)">200</span><span>100</span><span style="transform: translateY(5px)">0</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 168px; border-top: 1px solid {{c.line}}; border-bottom: 1px solid {{c.dim}}; box-sizing: border-box">
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid {{c.line}}"></div>
+<div style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 3px">
+<sc-for list="{{ barsAll }}" as="b" hint-placeholder-count="32">
+<div title="{{b.tip}}" style="flex: 1; min-width: 0; height: 100%; margin-left: {{b.gap}}; display: flex; flex-direction: column-reverse; gap: 2px">
+<sc-for list="{{ b.segs }}" as="g" hint-placeholder-count="3"><span style="flex: none; height: {{g.h}}; border-radius: 3px; background: {{g.color}}"></span></sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+<div class="num" aria-hidden="true" style="display: flex; gap: 3px; font-size: 11px; line-height: 1">
+<sc-for list="{{ barsAll }}" as="b" hint-placeholder-count="32"><span style="flex: 1; min-width: 0; margin-left: {{b.gap}}; white-space: nowrap; color: {{b.color}}; font-weight: {{b.weight}}">{{b.num}}</span></sc-for>
+</div>
+</div>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px">
+<sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{l.color}}"></span>{{l.label}}</div></sc-for>
+</div>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{t.weeks}}</h2>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty">{{t.weeksNote}}</div>
+</div>
+<div class="scroll" style="display: flex; flex-wrap: wrap; gap: 12px">
+<sc-for list="{{ weeks }}" as="w" hint-placeholder-count="5">
+<div style="flex: none; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+<div aria-hidden="true" style="position: relative; width: 120px; height: 116px">
+<svg width="120" height="116" viewBox="0 0 120 116" style="position: absolute; left: 0; top: 0"><polygon points="{{ w.grid }}" fill="none" stroke="{{c.line}}" stroke-width="1"></polygon><polygon points="{{ w.pts }}" fill="{{c.acc}}" fill-opacity="0.18" stroke="{{c.acc}}" stroke-width="1.5" stroke-linejoin="round"></polygon></svg>
+<sc-for list="{{ w.vd }}" as="v" hint-placeholder-count="5"><span style="position: absolute; left: {{v.left}}; top: {{v.top}}; width: 7px; height: 7px; border-radius: 50%; background: {{v.color}}"></span></sc-for>
+</div>
+<div style="font-size: 13px; color: {{c.dim}}">{{w.name}}</div>
+<div class="num" style="font-size: 14px; font-weight: 600">{{w.xp}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["Русский","English"],"default":"Русский"},"theme":{"editor":"enum","options":["светлая","тёмная"],"default":"светлая"},"$preview":{"width":1280,"height":844}}'>
+class Component extends DCLogic {
+
+lang() {
+var s = this.state || {};
+return s.lang || ((this.props.lang ?? 'Русский') === 'English' ? 'en' : 'ru');
+}
+colors() {
+var light = ((this.state || {}).theme || (this.props.theme ?? 'светлая')) !== 'тёмная';
+return light
+? { bg: '#FAF8F3', card: '#FFFFFF', fg: '#171614', dim: '#615D54', line: '#E6E1D6', acc: '#C2481F', accFg: '#FFFFFF', track: '#EEEAE0',
+h: '#008A6E', m: '#6A4CE2', g: '#C98500', e: '#257DE0', d: '#E24D8B', shadow: '0 1px 2px rgba(23,22,20,0.05), 0 12px 28px -16px rgba(23,22,20,0.18)' }
+: { bg: '#171614', card: '#211F1C', fg: '#F3F0E8', dim: '#A9A498', line: '#36332E', acc: '#FF8A5C', accFg: '#171614', track: '#2C2A26',
+h: '#00A888', m: '#9887EF', g: '#D28E05', e: '#338CED', d: '#E24D8B', shadow: '0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -16px rgba(0,0,0,0.6)' };
+}
+dict(L) {
+return L === 'en' ? {
+today: 'Today', progress: 'Progress', quests: 'Quests', hero: 'Hero', people: 'People', sections: 'Sections',
+hello: 'Good afternoon, Vova', date: 'Thursday, December 3 · day 1',
+name: 'Vova', role: 'Normie wanderer', level: 'Level', toNext: 'XP to the next level',
+quest: 'Quest of the day', q1: 'Jump rope', q2: 'Meditate for 5–10 minutes', qDone: 'Done · +50 XP added', qLeft: 'Both steps close the quest',
+woke: 'Woke up', ate: 'Had breakfast', min: 'min', undo: 'Undo', ask: 'Logged. Which sphere is it?',
+act: { wake: 'Wake-up', meal: 'Breakfast', rope: 'Jump rope', med: 'Meditation', mood: 'Mood check', save: 'Saved money', spend: 'Expenses logged', learn: 'Learning', work: 'Focused work', other: 'Logged', cv: 'Résumé', apply: 'Job application', prep: 'Interview prep', net: 'Networking' },
+sph: { h: 'Health', m: 'Mindfulness', g: 'Money', e: 'Efficiency', d: 'Growth' },
+chips: ['jumped rope 10 min', 'meditated 10 min', 'logged expenses', 'applied to a job'],
+voiceSample: 'jumped rope 12 min and meditated 10 min',
+ph: 'What did you do?', phLong: 'What did you do? For example: jumped rope 12 min',
+say: 'Speak', send: 'Log it', listening: 'Listening… say what you did', cancel: 'Cancel', done: 'Done',
+balance: 'Balance today', of5: ' of 5 spheres', emptyNow: 'Empty so far: ', allFive: 'All five spheres — a balanced day',
+active: function (n) { return 'Active ' + n + ' of the last 14 days'; },
+langLabel: 'Language', settings: 'Settings', visFor: 'The squad sees: ', visOpts: ['name and progress', 'progress only', 'nothing'], visHint: 'Change what the squad sees', job: 'Job search', jobNote: 'Quest of the week · +200 XP', jobOf: ' of 4 steps', jobSteps: ['Update the résumé', 'Five applications', 'An hour of interview prep', 'Message one contact'],
+pTitle: 'Progress', demo: 'Sample data: this is how the screen looks after five weeks',
+cal: 'Calendar', calNote: 'Each day is a ring of five spheres. A closed ring is a balanced day',
+bars: 'XP per day', barsNote: 'The last 14 days, by sphere',
+weeks: 'Shape of the weeks', weeksNote: 'The more even the pentagon, the more balanced the week',
+wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], mon: ['Nov', 'Dec'],
+dayLabel: function (d, m) { return m + ' ' + d; },
+facts: function (lv, total, act, best) { return 'Level ' + lv + ' · ' + total + ' XP in total · active ' + act + ' of the last 14 days · most balanced day: ' + best; },
+thisWeek: 'this week', rest: 'rest day',
+stLevel: 'level', stTotal: 'XP in total', stActive: 'active days of 14', stFull: 'days with all five spheres', toNext2: 'to level', best: 'best: ', perWeek: 'this week',
+sphW: 'Spheres, last 7 days', sphWNote: 'Compared with the 7 days before', same: 'same',
+lag: function (n, d) { return n + ' is lagging: ' + d + ' days of the last 7. One small step a day evens out the shape.'; },
+barsAll: 'XP per day', barsAllNote: 'Since November 2, by sphere',
+jobH: 'Job search', jobHNote: 'How the long quest is going',
+jobRows: [['Résumé updated', 'Nov 24', true], ['Applications sent', '7', true], ['Interview prep', '2 h', true], ['Interview', 'Dec 5', false]]
+} : {
+today: 'Сегодня', progress: 'Прогресс', quests: 'Квесты', hero: 'Герой', people: 'Люди', sections: 'Разделы',
+hello: 'Добрый день, Вова', date: 'Четверг, 3 декабря · день 1',
+name: 'Вова', role: 'Нормис-странник', level: 'Уровень', toNext: 'XP до следующего уровня',
+quest: 'Квест дня', q1: 'Скакалка', q2: 'Медитация 5–10 минут', qDone: 'Пройден · +50 XP начислено', qLeft: 'Оба шага закрывают квест',
+woke: 'Проснулся', ate: 'Позавтракал', min: 'мин', undo: 'Отменить', ask: 'Записал. К какой сфере это отнести?',
+act: { wake: 'Подъём', meal: 'Завтрак', rope: 'Скакалка', med: 'Медитация', mood: 'Настроение', save: 'Отложил деньги', spend: 'Учёт расходов', learn: 'Учёба', work: 'Работа в фокусе', other: 'Записано', cv: 'Резюме', apply: 'Отклик на вакансию', prep: 'Подготовка к интервью', net: 'Нетворкинг' },
+sph: { h: 'Здоровье', m: 'Осознанность', g: 'Деньги', e: 'Эффективность', d: 'Развитие' },
+chips: ['скакалка 10 мин', 'медитация 10 мин', 'записал расходы', 'откликнулся на вакансию'],
+voiceSample: 'попрыгал 12 минут и помедитировал 10 минут',
+ph: 'Что ты сделал?', phLong: 'Что ты сделал? Например: попрыгал 12 минут',
+say: 'Сказать голосом', send: 'Записать', listening: 'Слушаю… скажи, что сделал', cancel: 'Отмена', done: 'Готово',
+balance: 'Баланс сегодня', of5: ' из 5 сфер', emptyNow: 'Пока пусто: ', allFive: 'Все пять сфер — ровный день',
+active: function (n) { return 'Активных дней: ' + n + ' из последних 14'; },
+langLabel: 'Язык', settings: 'Настройки', visFor: 'Отряд видит: ', visOpts: ['название и прогресс', 'только прогресс', 'ничего'], visHint: 'Изменить, что видит отряд', job: 'Поиск работы', jobNote: 'Квест недели · +200 XP', jobOf: ' из 4 шагов', jobSteps: ['Обновить резюме', 'Пять откликов', 'Час подготовки к интервью', 'Написать одному знакомому'],
+pTitle: 'Прогресс', demo: 'Пример данных: так экран выглядит через пять недель',
+cal: 'Календарь', calNote: 'Каждый день — кольцо из пяти сфер. Замкнутое кольцо — ровный день',
+bars: 'XP по дням', barsNote: 'Последние 14 дней, по сферам',
+weeks: 'Форма недель', weeksNote: 'Чем ровнее пятиугольник, тем сбалансированнее неделя',
+wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], mon: ['ноября', 'декабря'],
+dayLabel: function (d, m) { return d + ' ' + m; },
+facts: function (lv, total, act, best) { return 'Уровень ' + lv + ' · всего ' + total + ' XP · активных дней ' + act + ' из последних 14 · самый ровный день — ' + best; },
+thisWeek: 'эта неделя', rest: 'день отдыха',
+stLevel: 'уровень', stTotal: 'XP всего', stActive: 'активных дней из 14', stFull: 'дней со всеми пятью сферами', toNext2: 'до уровня', best: 'лучший: ', perWeek: 'за эту неделю',
+sphW: 'Сферы за 7 дней', sphWNote: 'По сравнению с прошлыми 7 днями', same: 'так же',
+lag: function (n, d) { return n + ' отстаёт: ' + d + ' дн. из последних 7. Один маленький шаг в день выровняет форму.'; },
+barsAll: 'XP по дням', barsAllNote: 'С 2 ноября, по сферам',
+jobH: 'Поиск работы', jobHNote: 'Как идёт длинный квест',
+jobRows: [['Резюме обновлено', '24 ноя', true], ['Откликов отправлено', '7', true], ['Подготовка к интервью', '2 ч', true], ['Интервью', '5 дек', false]]
+};
+}
+pent(cx, cy, R, vals) {
+return vals.map(function (v, i) {
+var ang = (-90 + 72 * i) * Math.PI / 180;
+return { x: cx + R * v * Math.cos(ang), y: cy + R * v * Math.sin(ang) };
+});
+}
+pstr(pts) {
+return pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+}
+shell(L) {
+var self = this;
+var on = function (code) {
+var a = L === code;
+var c = self.colors();
+return { on: a, bg: a ? c.fg : 'transparent', fg: a ? c.bg : c.fg, pick: function () { self.setState({ lang: code }); } };
+};
+var o = L === 'ru' ? 'en' : 'ru';
+return { ru: on('ru'), en: on('en'), other: { label: o.toUpperCase(), pick: function () { self.setState({ lang: o }); } } };
+}
+
+renderVals() {
+var self = this;
+var L = this.lang();
+var t = this.dict(L);
+var c = this.colors();
+var keys = ['h', 'm', 'g', 'e', 'd'];
+var bias = [1.2, 0.9, 0.6, 1.1, 0.8];
+var rnd = function (i, j) { var x = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return x - Math.floor(x); };
+var days = [];
+for (var i = 0; i < 35; i++) {
+var nov = i < 29;
+var num = nov ? i + 2 : i - 28;
+var future = i > 31;
+var p = 0.34 + 0.12 * Math.floor(i / 7);
+var rest = rnd(i, 9) < 0.12;
+var v = keys.map(function (k, j) { return (!future && !rest && rnd(i, j) < p * bias[j]) ? 10 * (1 + Math.floor(rnd(i, j + 5) * 4)) : 0; });
+if (i === 31) v = [40, 20, 0, 10, 0];
+days.push({ i: i, num: num, mon: nov ? 0 : 1, future: future, v: v, total: v.reduce(function (a, b) { return a + b; }, 0), n: v.filter(function (x) { return x > 0; }).length });
+}
+var ring = this.pent(20, 20, 12, [1, 1, 1, 1, 1]);
+var dayName = function (d) { return t.dayLabel(d.num, t.mon[d.mon]); };
+var tip = function (d) {
+if (d.future) return dayName(d);
+if (!d.total) return dayName(d) + ': ' + t.rest;
+return dayName(d) + ': ' + keys.filter(function (k, j) { return d.v[j] > 0; }).map(function (k) { return t.sph[k] + ' ' + d.v[keys.indexOf(k)]; }).join(', ');
+};
+var total = 0, lv = 1, need = 100;
+days.forEach(function (d) { total += d.total; });
+var left = total;
+while (left >= need) { left -= need; lv++; need = 100 * lv; }
+var last14 = days.slice(18, 32);
+var act = last14.filter(function (d) { return d.total > 0; }).length;
+var best = days.slice().sort(function (a, b) { return (b.n - a.n) || (b.total - a.total); })[0];
+var scale = 168 / 200;
+var sumRange = function (a, b) { var r = [0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0]; days.slice(a, b).forEach(function (d) { d.v.forEach(function (x, j) { r[j] += x; if (x > 0) n[j]++; }); }); return { xp: r, n: n }; };
+var cur7 = sumRange(25, 32), prev7 = sumRange(18, 25);
+var mx7 = Math.max.apply(null, cur7.xp);
+var lagJ = 0;
+cur7.n.forEach(function (x, j) { if (x < cur7.n[lagJ]) lagJ = j; });
+var fullDays = days.filter(function (d) { return d.n === 5; }).length;
+var weekNames = L === 'en' ? ['Nov 2–8', 'Nov 9–15', 'Nov 16–22', 'Nov 23–29', t.thisWeek] : ['2–8 ноя', '9–15 ноя', '16–22 ноя', '23–29 ноя', t.thisWeek];
+var outer = this.pent(60, 60, 44, [1, 1, 1, 1, 1]);
+return {
+t: t, c: c, sh: this.shell(L),
+level: lv, xpText: left + ' / ' + need, xpW: Math.round(100 * left / need) + '%',
+facts: t.facts(lv, total, act, dayName(best)),
+wd: t.wd.map(function (x) { return { label: x }; }),
+days: days.map(function (d) {
+var today = d.i === 31;
+return {
+num: String(d.num),
+tip: tip(d),
+border: today ? c.fg : 'transparent',
+numColor: c.dim,
+numWeight: today ? 700 : 400,
+core: d.n === 5 ? c.fg : 'transparent',
+ring: !d.future,
+fill: d.n === 5 ? c.fg : 'transparent',
+numColor2: d.n === 5 ? c.bg : (d.future ? c.dim : c.fg),
+segs: keys.map(function (k, j) { return { color: d.v[j] > 0 ? c[k] : c.track, off: (-(j * 25.133) - 1.9).toFixed(2) }; })
+};
+}),
+bento: {
+lv: String(lv), next: t.toNext2 + ' ' + (lv + 1) + ' · ' + (need - left) + ' XP', dash: (213.6 * left / need).toFixed(1) + ' 213.6',
+total: String(total), week: '+' + days.slice(28, 32).reduce(function (a, d) { return a + d.total; }, 0) + ' XP ' + t.perWeek,
+act: String(act), tiles: last14.map(function (d) { return { bg: d.total > 0 ? c.acc : c.track }; }),
+full: String(fullDays), best: t.best + dayName(best),
+fullDots: keys.map(function (k) { return { color: c[k] }; })
+},
+stats: [
+{ n: String(lv), l: t.stLevel, s: left + ' / ' + need + ' XP' },
+{ n: String(total), l: t.stTotal, s: '' },
+{ n: act + ' / 14', l: t.stActive, s: '' },
+{ n: String(fullDays), l: t.stFull, s: '' }
+],
+sph7: keys.map(function (k, j) {
+var a = cur7.xp[j], b = prev7.xp[j];
+var dl = b ? Math.round((a - b) / b * 100) : 0;
+return { label: t.sph[k], color: c[k], xp: a + ' XP', w: Math.round(100 * a / mx7) + '%', delta: dl === 0 ? t.same : (dl > 0 ? '+' : '−') + Math.abs(dl) + '%', dcol: dl < 0 ? c.dim : c.fg };
+}),
+lagLine: t.lag(t.sph[keys[lagJ]], cur7.n[lagJ]),
+jobRows: t.jobRows.map(function (r) { return { label: r[0], val: r[1], bg: r[2] ? c.fg : 'transparent', border: r[2] ? c.fg : c.dim, mark: r[2] ? c.bg : 'transparent' }; }),
+barsAll: days.slice(0, 32).map(function (d) {
+var show = d.i % 7 === 0 || d.i === 31 || d.i === 29;
+return {
+num: show ? (d.num === 1 ? (L === 'en' ? 'Dec 1' : '1 дек') : String(d.num)) : '', tip: tip(d), gap: (d.i % 7 === 0 && d.i > 0) ? '8px' : '0px',
+weight: d.i === 31 ? 700 : 400, color: d.i === 31 ? c.fg : c.dim,
+segs: keys.map(function (k, j) { return { h: (d.v[j] * scale).toFixed(1) + 'px', color: c[k], show: d.v[j] > 0 }; }).filter(function (x) { return x.show; })
+};
+}),
+bars: last14.map(function (d) {
+return {
+num: String(d.num), tip: tip(d), weight: d.i === 31 ? 700 : 400, color: d.i === 31 ? c.fg : c.dim,
+segs: keys.map(function (k, j) { return { h: (d.v[j] * scale).toFixed(1) + 'px', color: c[k], show: d.v[j] > 0 }; }).filter(function (x) { return x.show; })
+};
+}),
+legend: keys.map(function (k) { return { label: t.sph[k], color: c[k] }; }),
+weeks: weekNames.map(function (name, w) {
+var ds = days.slice(w * 7, w * 7 + 7).filter(function (d) { return !d.future; });
+var avg = keys.map(function (k, j) { return ds.reduce(function (a, d) { return a + d.v[j]; }, 0) / (ds.length * 40); });
+var mx = 0.75;
+var wt = ds.reduce(function (a, d) { return a + d.total; }, 0);
+return {
+name: name, xp: wt + ' XP',
+pts: self.pstr(self.pent(60, 60, 44, avg.map(function (a) { return 0.1 + 0.9 * Math.min(1, a / mx); }))),
+grid: self.pstr(outer),
+vd: outer.map(function (p, j) { return { left: (p.x - 3.5).toFixed(1) + 'px', top: (p.y - 3.5).toFixed(1) + 'px', color: c[keys[j]] }; })
+};
+})
+};
+}
+}
+</script>
+</body>
+</html>

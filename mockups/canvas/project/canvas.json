@@ -1,0 +1,182 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-03T08:45:00Z"
+  },
+  "title": "Игра Вовы — макет",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "CLI.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 900,
+      "h": 844,
+      "title": "1 · Терминал"
+    },
+    "B-Terminal.dc.html": {
+      "x": 980,
+      "y": 0,
+      "w": 1280,
+      "h": 844,
+      "title": "2 · Веб: сегодня",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "B-Terminal-mobile.dc.html": {
+      "x": 2340,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Телефон: сегодня",
+      "radius": 32,
+      "is_interactive": true
+    },
+    "CLI-Create.dc.html": {
+      "x": 0,
+      "y": 964,
+      "w": 900,
+      "h": 844,
+      "title": "4 · Терминал: создание героя"
+    },
+    "Herdr.dc.html": {
+      "x": 980,
+      "y": 964,
+      "w": 1280,
+      "h": 844,
+      "title": "5 · Плагин herdr (схема)"
+    },
+    "Themes.dc.html": {
+      "x": 2340,
+      "y": 964,
+      "w": 900,
+      "h": 844,
+      "title": "6 · Терминал: темы",
+      "is_interactive": true
+    },
+    "Voice-mobile.dc.html": {
+      "x": 0,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Телефон: голосовой разговор",
+      "radius": 32,
+      "is_interactive": true
+    },
+    "Agent-settings.dc.html": {
+      "x": 470,
+      "y": 1928,
+      "w": 900,
+      "h": 844,
+      "title": "8 · Веб: настройки",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Progress.dc.html": {
+      "x": 1450,
+      "y": 1928,
+      "w": 1280,
+      "h": 900,
+      "title": "9 · Веб: прогресс",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Progress-mobile.dc.html": {
+      "x": 2810,
+      "y": 1928,
+      "w": 390,
+      "h": 844,
+      "title": "10 · Телефон: прогресс",
+      "radius": 32,
+      "is_interactive": true
+    },
+    "CLI-Voice.dc.html": {
+      "x": 0,
+      "y": 2892,
+      "w": 900,
+      "h": 844,
+      "title": "11 · Терминал: голос"
+    },
+    "Presence.dc.html": {
+      "x": 980,
+      "y": 2892,
+      "w": 900,
+      "h": 844,
+      "title": "12 · Терминал: шесть образов агента",
+      "is_interactive": true
+    },
+    "Donut.dc.html": {
+      "x": 1960,
+      "y": 2892,
+      "w": 900,
+      "h": 844,
+      "title": "13 · Терминал: пончик",
+      "is_interactive": true
+    },
+    "Modes.dc.html": {
+      "x": 0,
+      "y": 3856,
+      "w": 1280,
+      "h": 844,
+      "title": "14 · Режимы: механика",
+      "expand": "fill"
+    },
+    "People.dc.html": {
+      "x": 1360,
+      "y": 3856,
+      "w": 1280,
+      "h": 900,
+      "title": "15 · Веб: люди",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "People-mobile.dc.html": {
+      "x": 2720,
+      "y": 3856,
+      "w": 390,
+      "h": 844,
+      "title": "16 · Телефон: люди",
+      "radius": 32,
+      "is_interactive": true
+    },
+    "CLI-Party.dc.html": {
+      "x": 3190,
+      "y": 3856,
+      "w": 900,
+      "h": 844,
+      "title": "17 · Терминал: отряд"
+    }
+  },
+  "order": [
+    "CLI.dc.html",
+    "B-Terminal.dc.html",
+    "B-Terminal-mobile.dc.html",
+    "CLI-Create.dc.html",
+    "Herdr.dc.html",
+    "Themes.dc.html",
+    "Voice-mobile.dc.html",
+    "Agent-settings.dc.html",
+    "Progress.dc.html",
+    "Progress-mobile.dc.html",
+    "CLI-Voice.dc.html",
+    "Presence.dc.html",
+    "Donut.dc.html",
+    "Modes.dc.html",
+    "People.dc.html",
+    "People-mobile.dc.html",
+    "CLI-Party.dc.html"
+  ],
+  "notes": {
+    "title": {
+      "x": 0,
+      "y": -300,
+      "text": "Одна игра: терминал · веб · телефон",
+      "kind": "title1",
+      "maxW": 2730
+    }
+  },
+  "designSystems": []
+}

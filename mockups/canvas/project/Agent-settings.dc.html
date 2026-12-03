@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Life — настройки</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@500;600&amp;family=Golos+Text:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+::selection{background:#F3D2C4;color:#171614}
+input{caret-color:#C2481F;outline:none}
+input::placeholder{color:inherit;opacity:.6}
+button:focus-visible,a:focus-visible{outline:2px solid #C2481F;outline-offset:2px}
+.field:focus-within{border-color:#C2481F !important}
+.tap{transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .2s}
+.tap:hover{opacity:.82}
+.tap:active{transform:scale(.97)}
+.nav:hover{background:rgba(127,118,100,.14)}
+.num{font-variant-numeric:tabular-nums}
+.scroll{scrollbar-width:thin;scrollbar-color:rgba(127,118,100,.4) transparent}
+@media (prefers-reduced-motion: reduce){.tap{transition:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: {{c.bg}}; color: {{c.fg}}; font-family: 'Golos Text', system-ui, sans-serif; font-size: 16px; line-height: 1.45">
+<aside style="flex: 0 0 220px; box-sizing: border-box; padding: 28px 20px 24px; border-right: 1px solid {{c.line}}; display: flex; flex-direction: column; gap: 28px">
+<div style="padding: 0 12px; font-family: 'Literata', Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em">Life</div>
+<nav aria-label="{{t.sections}}" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.today}}</a>
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.progress}}</a>
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.quests}}</a>
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.people}}</a>
+<a href="#" class="nav" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; color: {{c.dim}}">{{t.hero}}</a>
+</nav>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 20px; padding: 0 12px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-direction: column">
+<div style="font-family: 'Literata', Georgia, serif; font-size: 19px; font-weight: 600; line-height: 1.2">{{t.name}}</div>
+<div style="font-size: 13px; color: {{c.dim}}">{{t.role}}</div>
+</div>
+<div aria-hidden="true" style="height: 4px; border-radius: 2px; background: {{c.track}}"><div style="width: {{xpW}}; height: 4px; border-radius: 2px; background: {{c.acc}}; transition: width .6s cubic-bezier(.16,1,.3,1)"></div></div>
+<div class="num" style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 600">{{t.level}} {{level}}</span><span style="color: {{c.dim}}">{{xpText}} XP</span></div>
+</div>
+</div>
+<a href="#" aria-current="page" style="min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; background: {{c.track}}; font-weight: 600">{{t.settings}}</a>
+</aside>
+
+<main style="flex: 1 1 560px; min-width: 0; min-height: 100vh; box-sizing: border-box; padding: 40px 40px; display: flex; flex-direction: column; align-items: center">
+<div style="width: 100%; max-width: 720px; display: flex; flex-direction: column">
+<h1 style="margin: 0 0 28px; font-family: 'Literata', Georgia, serif; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.015em">{{v.title}}</h1>
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; border-top: 1px solid {{c.line}}">
+<h2 style="flex: 0 0 160px; margin: 0; padding-top: 10px; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.lang}}</h2>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div role="group" aria-label="{{v.lang}}" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}; align-self: flex-start"><sc-for list="{{ langs }}" as="o" hint-placeholder-count="2"><button type="button" class="tap" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">{{o.label}}</button></sc-for></div>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.langNote}}</div>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; border-top: 1px solid {{c.line}}">
+<h2 style="flex: 0 0 160px; margin: 0; padding-top: 10px; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.look}}</h2>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div role="group" aria-label="{{v.look}}" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}; align-self: flex-start"><sc-for list="{{ themes }}" as="o" hint-placeholder-count="2"><button type="button" class="tap" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">{{o.label}}</button></sc-for></div>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; border-top: 1px solid {{c.line}}">
+<h2 style="flex: 0 0 160px; margin: 0; padding-top: 10px; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.game}}</h2>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div role="group" aria-label="{{v.game}}" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}; align-self: flex-start"><sc-for list="{{ games }}" as="o" hint-placeholder-count="2"><button type="button" class="tap" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">{{o.label}}</button></sc-for></div>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.gNote}}</div>
+</div>
+</section>
+<sc-if value="{{ online }}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; border-top: 1px solid {{c.line}}">
+<h2 style="flex: 0 0 160px; margin: 0; padding-top: 10px; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.see}}</h2>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.always}}</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ visRows }}" as="r" hint-placeholder-count="5">
+<div style="min-height: 56px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; border-top: 1px solid {{c.line}}">
+<div style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="flex: none; width: 10px; height: 10px; border-radius: 50%; background: {{r.color}}"></span><span>{{r.label}}</span></div>
+<div role="group" aria-label="{{r.label}}" style="display: flex; gap: 2px; padding: 2px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><button type="button" class="tap" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer">{{o.label}}</button></sc-for></div>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.seeNote}}</div>
+</div>
+</section>
+</sc-if>
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; border-top: 1px solid {{c.line}}">
+<h2 style="flex: 0 0 160px; margin: 0; padding-top: 10px; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.agent}}</h2>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div role="group" aria-label="{{v.agent}}" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}; align-self: flex-start"><sc-for list="{{ provs }}" as="o" hint-placeholder-count="2"><button type="button" class="tap" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">{{o.label}}</button></sc-for></div>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.agentNote}}</div>
+<div role="group" aria-label="{{v.how}}" style="display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}; align-self: flex-start"><sc-for list="{{ modes }}" as="o" hint-placeholder-count="2"><button type="button" class="tap" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: {{o.bg}}; color: {{o.fg}}; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer">{{o.label}}</button></sc-for></div>
+<sc-if value="{{ isKey }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="apikey" style="font-size: 14px; font-weight: 600">{{v.keyLabel}}</label>
+<div class="field" style="display: flex; border-radius: 12px; border: 1px solid {{c.line}}; background: {{c.card}}; max-width: 420px"><input id="apikey" type="password" autocomplete="off" placeholder="{{v.keyPh}}" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 0; background: transparent; color: {{c.fg}}; font-family: inherit; font-size: 16px"></div>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.keyNote}}</div>
+</div>
+</sc-if>
+<sc-if value="{{ isSub }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.subNote}}</div>
+</sc-if>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.none}}</div>
+</div>
+</section>
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; border-top: 1px solid {{c.line}}">
+<h2 style="flex: 0 0 160px; margin: 0; padding-top: 10px; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.voice}}</h2>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div style="text-wrap: pretty">{{v.speak}}</div><button type="button" class="tap" role="switch" aria-checked="{{ speak.on }}" aria-label="{{v.speak}}" onClick="{{ speak.pick }}" style="flex: none; position: relative; width: 52px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span style="position: absolute; left: 0; top: 7px; width: 52px; height: 30px; border-radius: 15px; background: {{speak.track}}; transition: background .2s"></span><span style="position: absolute; left: {{speak.knob}}; top: 9px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left .25s cubic-bezier(.16,1,.3,1)"></span></button></div>
+<div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div style="text-wrap: pretty">{{v.hands}}</div><button type="button" class="tap" role="switch" aria-checked="{{ hands.on }}" aria-label="{{v.hands}}" onClick="{{ hands.pick }}" style="flex: none; position: relative; width: 52px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span style="position: absolute; left: 0; top: 7px; width: 52px; height: 30px; border-radius: 15px; background: {{hands.track}}; transition: background .2s"></span><span style="position: absolute; left: {{hands.knob}}; top: 9px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: left .25s cubic-bezier(.16,1,.3,1)"></span></button></div>
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.voiceNote}}</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["Русский","English"],"default":"Русский"},"theme":{"editor":"enum","options":["светлая","тёмная"],"default":"светлая"},"$preview":{"width":1280,"height":844}}'>
+class Component extends DCLogic {
+
+lang() {
+var s = this.state || {};
+return s.lang || ((this.props.lang ?? 'Русский') === 'English' ? 'en' : 'ru');
+}
+colors() {
+var light = ((this.state || {}).theme || (this.props.theme ?? 'светлая')) !== 'тёмная';
+return light
+? { bg: '#FAF8F3', card: '#FFFFFF', fg: '#171614', dim: '#615D54', line: '#E6E1D6', acc: '#C2481F', accFg: '#FFFFFF', track: '#EEEAE0',
+h: '#008A6E', m: '#6A4CE2', g: '#C98500', e: '#257DE0', d: '#E24D8B', shadow: '0 1px 2px rgba(23,22,20,0.05), 0 12px 28px -16px rgba(23,22,20,0.18)' }
+: { bg: '#171614', card: '#211F1C', fg: '#F3F0E8', dim: '#A9A498', line: '#36332E', acc: '#FF8A5C', accFg: '#171614', track: '#2C2A26',
+h: '#00A888', m: '#9887EF', g: '#D28E05', e: '#338CED', d: '#E24D8B', shadow: '0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -16px rgba(0,0,0,0.6)' };
+}
+dict(L) {
+return L === 'en' ? {
+today: 'Today', progress: 'Progress', quests: 'Quests', hero: 'Hero', people: 'People', sections: 'Sections',
+hello: 'Good afternoon, Vova', date: 'Thursday, December 3 · day 1',
+name: 'Vova', role: 'Normie wanderer', level: 'Level', toNext: 'XP to the next level',
+quest: 'Quest of the day', q1: 'Jump rope', q2: 'Meditate for 5–10 minutes', qDone: 'Done · +50 XP added', qLeft: 'Both steps close the quest',
+woke: 'Woke up', ate: 'Had breakfast', min: 'min', undo: 'Undo', ask: 'Logged. Which sphere is it?',
+act: { wake: 'Wake-up', meal: 'Breakfast', rope: 'Jump rope', med: 'Meditation', mood: 'Mood check', save: 'Saved money', spend: 'Expenses logged', learn: 'Learning', work: 'Focused work', other: 'Logged', cv: 'Résumé', apply: 'Job application', prep: 'Interview prep', net: 'Networking' },
+sph: { h: 'Health', m: 'Mindfulness', g: 'Money', e: 'Efficiency', d: 'Growth' },
+chips: ['jumped rope 10 min', 'meditated 10 min', 'logged expenses', 'applied to a job'],
+voiceSample: 'jumped rope 12 min and meditated 10 min',
+ph: 'What did you do?', phLong: 'What did you do? For example: jumped rope 12 min',
+say: 'Speak', send: 'Log it', listening: 'Listening… say what you did', cancel: 'Cancel', done: 'Done',
+balance: 'Balance today', of5: ' of 5 spheres', emptyNow: 'Empty so far: ', allFive: 'All five spheres — a balanced day',
+active: function (n) { return 'Active ' + n + ' of the last 14 days'; },
+langLabel: 'Language', settings: 'Settings', visFor: 'The squad sees: ', visOpts: ['name and progress', 'progress only', 'nothing'], visHint: 'Change what the squad sees', job: 'Job search', jobNote: 'Quest of the week · +200 XP', jobOf: ' of 4 steps', jobSteps: ['Update the résumé', 'Five applications', 'An hour of interview prep', 'Message one contact'],
+pTitle: 'Progress', demo: 'Sample data: this is how the screen looks after five weeks',
+cal: 'Calendar', calNote: 'Each day is a ring of five spheres. A closed ring is a balanced day',
+bars: 'XP per day', barsNote: 'The last 14 days, by sphere',
+weeks: 'Shape of the weeks', weeksNote: 'The more even the pentagon, the more balanced the week',
+wd: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], mon: ['Nov', 'Dec'],
+dayLabel: function (d, m) { return m + ' ' + d; },
+facts: function (lv, total, act, best) { return 'Level ' + lv + ' · ' + total + ' XP in total · active ' + act + ' of the last 14 days · most balanced day: ' + best; },
+thisWeek: 'this week', rest: 'rest day',
+stLevel: 'level', stTotal: 'XP in total', stActive: 'active days of 14', stFull: 'days with all five spheres', toNext2: 'to level', best: 'best: ', perWeek: 'this week',
+sphW: 'Spheres, last 7 days', sphWNote: 'Compared with the 7 days before', same: 'same',
+lag: function (n, d) { return n + ' is lagging: ' + d + ' days of the last 7. One small step a day evens out the shape.'; },
+barsAll: 'XP per day', barsAllNote: 'Since November 2, by sphere',
+jobH: 'Job search', jobHNote: 'How the long quest is going',
+jobRows: [['Résumé updated', 'Nov 24', true], ['Applications sent', '7', true], ['Interview prep', '2 h', true], ['Interview', 'Dec 5', false]]
+} : {
+today: 'Сегодня', progress: 'Прогресс', quests: 'Квесты', hero: 'Герой', people: 'Люди', sections: 'Разделы',
+hello: 'Добрый день, Вова', date: 'Четверг, 3 декабря · день 1',
+name: 'Вова', role: 'Нормис-странник', level: 'Уровень', toNext: 'XP до следующего уровня',
+quest: 'Квест дня', q1: 'Скакалка', q2: 'Медитация 5–10 минут', qDone: 'Пройден · +50 XP начислено', qLeft: 'Оба шага закрывают квест',
+woke: 'Проснулся', ate: 'Позавтракал', min: 'мин', undo: 'Отменить', ask: 'Записал. К какой сфере это отнести?',
+act: { wake: 'Подъём', meal: 'Завтрак', rope: 'Скакалка', med: 'Медитация', mood: 'Настроение', save: 'Отложил деньги', spend: 'Учёт расходов', learn: 'Учёба', work: 'Работа в фокусе', other: 'Записано', cv: 'Резюме', apply: 'Отклик на вакансию', prep: 'Подготовка к интервью', net: 'Нетворкинг' },
+sph: { h: 'Здоровье', m: 'Осознанность', g: 'Деньги', e: 'Эффективность', d: 'Развитие' },
+chips: ['скакалка 10 мин', 'медитация 10 мин', 'записал расходы', 'откликнулся на вакансию'],
+voiceSample: 'попрыгал 12 минут и помедитировал 10 минут',
+ph: 'Что ты сделал?', phLong: 'Что ты сделал? Например: попрыгал 12 минут',
+say: 'Сказать голосом', send: 'Записать', listening: 'Слушаю… скажи, что сделал', cancel: 'Отмена', done: 'Готово',
+balance: 'Баланс сегодня', of5: ' из 5 сфер', emptyNow: 'Пока пусто: ', allFive: 'Все пять сфер — ровный день',
+active: function (n) { return 'Активных дней: ' + n + ' из последних 14'; },
+langLabel: 'Язык', settings: 'Настройки', visFor: 'Отряд видит: ', visOpts: ['название и прогресс', 'только прогресс', 'ничего'], visHint: 'Изменить, что видит отряд', job: 'Поиск работы', jobNote: 'Квест недели · +200 XP', jobOf: ' из 4 шагов', jobSteps: ['Обновить резюме', 'Пять откликов', 'Час подготовки к интервью', 'Написать одному знакомому'],
+pTitle: 'Прогресс', demo: 'Пример данных: так экран выглядит через пять недель',
+cal: 'Календарь', calNote: 'Каждый день — кольцо из пяти сфер. Замкнутое кольцо — ровный день',
+bars: 'XP по дням', barsNote: 'Последние 14 дней, по сферам',
+weeks: 'Форма недель', weeksNote: 'Чем ровнее пятиугольник, тем сбалансированнее неделя',
+wd: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], mon: ['ноября', 'декабря'],
+dayLabel: function (d, m) { return d + ' ' + m; },
+facts: function (lv, total, act, best) { return 'Уровень ' + lv + ' · всего ' + total + ' XP · активных дней ' + act + ' из последних 14 · самый ровный день — ' + best; },
+thisWeek: 'эта неделя', rest: 'день отдыха',
+stLevel: 'уровень', stTotal: 'XP всего', stActive: 'активных дней из 14', stFull: 'дней со всеми пятью сферами', toNext2: 'до уровня', best: 'лучший: ', perWeek: 'за эту неделю',
+sphW: 'Сферы за 7 дней', sphWNote: 'По сравнению с прошлыми 7 днями', same: 'так же',
+lag: function (n, d) { return n + ' отстаёт: ' + d + ' дн. из последних 7. Один маленький шаг в день выровняет форму.'; },
+barsAll: 'XP по дням', barsAllNote: 'С 2 ноября, по сферам',
+jobH: 'Поиск работы', jobHNote: 'Как идёт длинный квест',
+jobRows: [['Резюме обновлено', '24 ноя', true], ['Откликов отправлено', '7', true], ['Подготовка к интервью', '2 ч', true], ['Интервью', '5 дек', false]]
+};
+}
+pent(cx, cy, R, vals) {
+return vals.map(function (v, i) {
+var ang = (-90 + 72 * i) * Math.PI / 180;
+return { x: cx + R * v * Math.cos(ang), y: cy + R * v * Math.sin(ang) };
+});
+}
+pstr(pts) {
+return pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
+}
+shell(L) {
+var self = this;
+var on = function (code) {
+var a = L === code;
+var c = self.colors();
+return { on: a, bg: a ? c.fg : 'transparent', fg: a ? c.bg : c.fg, pick: function () { self.setState({ lang: code }); } };
+};
+var o = L === 'ru' ? 'en' : 'ru';
+return { ru: on('ru'), en: on('en'), other: { label: o.toUpperCase(), pick: function () { self.setState({ lang: o }); } } };
+}
+
+renderVals() {
+var self = this;
+var L = this.lang();
+var t = this.dict(L);
+var c = this.colors();
+var s = Object.assign({ theme: (this.props.theme ?? 'светлая'), p: 'claude', m: 'key', speak: false, hands: false, game: 'friends', vis: { h: 1, m: 0, g: 0, e: 1, d: 2 } }, this.state || {});
+var en = L === 'en';
+var clis = { claude: 'Claude Code', gpt: 'Codex', gemini: 'Gemini CLI' };
+var names = { claude: 'Claude', gpt: 'GPT', gemini: 'Gemini' };
+var seg = function (key, val, label, cur) {
+var on = (cur !== undefined ? cur : s[key]) === val;
+var patch = {}; patch[key] = val;
+return { label: label, on: on, bg: on ? c.fg : 'transparent', fg: on ? c.bg : c.fg, pick: function () { self.setState(patch); } };
+};
+var tog = function (key) {
+var on = !!s[key];
+var patch = {}; patch[key] = !on;
+return { on: on, track: on ? c.acc : c.track, knob: on ? '22px' : '2px', pick: function () { self.setState(patch); } };
+};
+var v = en ? {
+title: 'Settings', lang: 'Language', langNote: 'Entries are understood in both languages, whichever you choose.',
+look: 'Appearance', light: 'Light', dark: 'Dark',
+agent: 'Agent', agentNote: 'Who parses your entries and talks to you.', how: 'Connection', key: 'API key', sub: 'Subscription',
+keyLabel: 'Key for ' + names[s.p], keyPh: 'paste the key', keyNote: 'Stored on this device only. Never written into the game log.',
+subNote: 'You sign in to ' + clis[s.p] + ' on your computer and the game talks to the agent through it. Whether each subscription allows this is still to be checked.',
+voice: 'Voice', speak: 'Reply out loud', hands: 'Hands-free: the conversation goes on until you say "stop"', voiceNote: 'Audio is not stored. Only the text is saved.',
+none: 'The game also works without an agent: entries are parsed by simple rules, without the voice conversation.',
+game: 'Game mode', gm: ['Solo', 'With friends', 'With everyone'], gNote: { solo: 'Only you. No account, the data stays on this device.', friends: 'A squad of up to 6 friends by invite code: a shared quest, a duel, a feed. Needs an account, one for the terminal, the web and the phone.', all: 'The squad plus a weekly league of 20 players of your pace. Needs an account.' }[s.game],
+see: 'What others see', seeNote: 'Nobody sees the text of your entries. A hidden sphere still counts toward your rhythm. A single quest or task is hidden on its own card: the squad sees the progress without the name.', vo: ['Hidden', 'Squad', 'Everyone'], always: 'Level, race, rhythm and the shape of the week are visible to the squad.'
+} : {
+title: 'Настройки', lang: 'Язык', langNote: 'Записи понимаются на обоих языках, какой бы ты ни выбрал.',
+look: 'Оформление', light: 'Светлое', dark: 'Тёмное',
+agent: 'Агент', agentNote: 'Кто разбирает записи и разговаривает с тобой.', how: 'Подключение', key: 'API-ключ', sub: 'Подписка',
+keyLabel: 'Ключ ' + names[s.p], keyPh: 'вставь ключ', keyNote: 'Хранится только на этом устройстве. В записи игры не попадает.',
+subNote: 'Ты входишь в ' + clis[s.p] + ' на своём компьютере, игра обращается к агенту через него. Разрешает ли это каждая подписка — ещё нужно проверить.',
+voice: 'Голос', speak: 'Отвечать голосом', hands: 'Без рук: разговор идёт, пока не скажешь «стоп»', voiceNote: 'Звук не хранится. Сохраняется только текст.',
+none: 'Без агента игра тоже работает: записи разбираются простыми правилами, без голосового разговора.',
+game: 'Режим игры', gm: ['Один', 'С друзьями', 'Со всеми'], gNote: { solo: 'Только ты. Без аккаунта, данные остаются на этом устройстве.', friends: 'Отряд до 6 друзей по коду приглашения: общий квест, дуэль, лента. Нужен аккаунт, один на терминал, веб и телефон.', all: 'Отряд и недельная лига из 20 игроков твоего темпа. Нужен аккаунт.' }[s.game],
+see: 'Что видят другие', seeNote: 'Текст твоих записей не видит никто. Скрытая сфера всё равно идёт в ритм. Отдельный квест или задача скрывается на своей карточке: отряд увидит прогресс без названия.', vo: ['Скрыта', 'Отряду', 'Всем'], always: 'Уровень, раса, ритм и форма недели видны отряду.'
+};
+return {
+t: t, c: c, v: v, level: 1, xpText: '20 / 100', xpW: '20%',
+langs: [seg('lang', 'ru', 'Русский', L), seg('lang', 'en', 'English', L)],
+themes: [seg('theme', 'светлая', v.light), seg('theme', 'тёмная', v.dark)],
+provs: [seg('p', 'claude', 'Claude'), seg('p', 'gpt', 'GPT'), seg('p', 'gemini', 'Gemini')],
+modes: [seg('m', 'key', v.key), seg('m', 'sub', v.sub)],
+isKey: s.m === 'key', isSub: s.m === 'sub',
+speak: tog('speak'), hands: tog('hands'),
+games: [seg('game', 'solo', v.gm[0]), seg('game', 'friends', v.gm[1]), seg('game', 'all', v.gm[2])], online: s.game !== 'solo',
+visRows: ['h', 'm', 'g', 'e', 'd'].map(function (k) { return { label: t.sph[k], color: c[k], opts: v.vo.map(function (lab, i) { var on = s.vis[k] === i; return { label: lab, on: on, bg: on ? c.fg : 'transparent', fg: on ? c.bg : c.fg, pick: function () { var m = Object.assign({}, s.vis); m[k] = i; self.setState({ vis: m }); } }; }) }; })
+};
+}
+}
+</script>
+</body>
+</html>

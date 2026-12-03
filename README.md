@@ -1,0 +1,48 @@
+# Life
+
+Игра, которая превращает обычную жизнь в прокачку героя: ты пишешь или говоришь, что сделал, игра разбирает запись и начисляет опыт.
+
+**Состояние: макеты.** Кода игры здесь пока нет. В репозитории лежат макеты экранов и скрипты, которые их собирают.
+
+## Что задумано
+
+- **Три поверхности:** игра в терминале, веб для компьютера и телефон.
+- **Пять сфер:** здоровье, осознанность, деньги, эффективность, развитие. Цель — баланс, а не рекорд в одной сфере.
+- **Без штрафов:** пропущенный день ничего не обнуляет.
+- **Агент:** записи разбирает Claude, GPT или Gemini, по API-ключу или подписке. Можно говорить голосом. Без агента игра тоже работает, на простых правилах.
+- **Три режима одной игры:** один, с друзьями (отряд до 6 человек), со всеми (недельная лига).
+- **Приватность:** текст записей не видит никто. Любую сферу, квест или задачу можно скрыть от отряда.
+- **Два языка:** русский и английский.
+
+## Макеты
+
+Папка `mockups/canvas/project/` — 17 экранов в формате `.dc.html` и `canvas.json` с их раскладкой на холсте.
+
+Экраны собираются скриптами на Python 3 без зависимостей:
+
+```
+cd mockups
+for f in build2 build3 build4 build5 build6 build7 build8; do python3 $f.py; done
+```
+
+Четыре экрана (`CLI`, `CLI-Create`, `Herdr`, `Themes`) лежат готовыми файлами, скрипта для них нет.
+
+Все имена, числа и названия на экранах — данные для примера.
+
+---
+
+# Life (English)
+
+A game that turns everyday life into levelling up a hero: you type or say what you did, the game parses the entry and awards XP.
+
+**Status: mockups.** There is no game code here yet. The repository holds screen mockups and the scripts that build them.
+
+- **Three surfaces:** a terminal game, a desktop web app and a phone app.
+- **Five spheres:** health, mindfulness, money, efficiency, growth. The goal is balance.
+- **No penalties:** a skipped day resets nothing.
+- **Agent:** entries are parsed by Claude, GPT or Gemini, by API key or subscription, with voice input. The game also works without an agent.
+- **Three modes of one game:** solo, with friends (a squad of up to 6), with everyone (a weekly league).
+- **Privacy:** nobody sees the text of your entries. Any sphere, quest or task can be hidden from the squad.
+- **Two languages:** Russian and English.
+
+Mockups live in `mockups/canvas/project/`; build them with the Python 3 scripts in `mockups/` (no dependencies). All names and numbers on the screens are sample data.
