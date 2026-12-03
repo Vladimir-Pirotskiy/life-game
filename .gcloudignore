@@ -1,0 +1,10 @@
+# What Cloud Build does not need. The Dockerfile copies only the server sources.
+.git
+.gitignore
+target
+node_modules
+mockups
+site
+.env
+.env.*
+assets/app.js
