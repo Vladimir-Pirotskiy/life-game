@@ -2,7 +2,7 @@
 
 Игра, которая превращает обычную жизнь в прокачку героя: ты пишешь или говоришь, что сделал, игра разбирает запись и начисляет опыт.
 
-**Состояние: макеты.** Кода игры здесь пока нет. В репозитории лежат макеты экранов и скрипты, которые их собирают.
+**Состояние: первая веб-версия.** Работают вход, экран «Сегодня», «Прогресс» и «Настройки». Агента, голоса, игры с людьми и терминальной игры пока нет: они есть только в макетах.
 
 ## Что задумано
 
@@ -13,6 +13,46 @@
 - **Три режима одной игры:** один, с друзьями (отряд до 6 человек), со всеми (недельная лига).
 - **Приватность:** текст записей не видит никто. Любую сферу, квест или задачу можно скрыть от отряда.
 - **Два языка:** русский и английский.
+
+## Веб-версия
+
+Сервер на Rust ([Topcoat](https://github.com/tokio-rs/topcoat)) отдаёт готовые страницы; в браузере работают только вход ([Clerk](https://clerk.com)) и элементы управления ([UI SDK](https://ui-sdk.dev)). Данные лежат в Postgres, в одной таблице записей: уровень, квесты и графики считаются из неё.
+
+Что умеет:
+
+- **Сегодня:** пишешь одной строкой, что сделал («попрыгал 12 минут и помедитировал 10»), игра делит строку на действия, относит каждое к сфере и начисляет опыт. Непонятую запись можно отнести к сфере вручную, последнюю запись — отменить.
+- **Квесты:** квест дня (скакалка и медитация, +50 XP) и квест недели «Поиск работы» (четыре шага, +200 XP).
+- **Прогресс:** календарь с кольцами сфер, сравнение сфер за 7 дней, опыт по дням, форма недель.
+- **Настройки:** русский и английский, светлая и тёмная темы.
+
+### Запуск у себя
+
+Нужны Rust 1.99 (ставится сам по `rust-toolchain.toml`), [bun](https://bun.sh) и Postgres.
+
+```
+createdb life
+bun install && bun run build:ui
+cargo install topcoat-cli --version 0.11.0 --locked
+cargo build && topcoat asset bundle
+DATABASE_URL=postgres://localhost/life LIFE_DEV_USER=dev ./target/debug/life
+```
+
+Игра откроется на http://127.0.0.1:3000/app. `LIFE_DEV_USER` отключает вход и работает только в отладочной сборке; релизная сборка его не читает. Для настоящего входа заполни переменные из `.env.example`. После правок `web/app.ts` повтори `bun run build:ui`, после любой сборки — `topcoat asset bundle`.
+
+Тесты: `cargo test` (нужен `openssl` в PATH: тесты входа делают себе временный ключ).
+
+### Выкладка
+
+`Dockerfile` собирает один контейнер. Он рассчитан на Google Cloud Run, но подойдёт любой хостинг контейнеров. Серверу нужны четыре переменные:
+
+| Переменная | Что это |
+|---|---|
+| `DATABASE_URL` | строка подключения к Postgres (например, Neon) |
+| `CLERK_PUBLISHABLE_KEY` | публичный ключ приложения Clerk |
+| `CLERK_JWT_KEY` | «JWKS Public Key» из Clerk в формате PEM |
+| `APP_ORIGINS` | адреса, с которых открывается игра, через запятую |
+
+Таблицы сервер создаёт сам при старте.
 
 ## Макеты
 
@@ -43,7 +83,9 @@ for f in build2 build3 build4 build5 build6 build7 build8; do python3 $f.py; don
 
 A game that turns everyday life into levelling up a hero: you type or say what you did, the game parses the entry and awards XP.
 
-**Status: mockups.** There is no game code here yet. The repository holds screen mockups and the scripts that build them.
+**Status: first web version.** Sign-in, Today, Progress and Settings work. The agent, voice, playing with others and the terminal game exist only as mockups so far.
+
+The server is Rust ([Topcoat](https://github.com/tokio-rs/topcoat)) and renders whole pages; the browser runs only sign-in ([Clerk](https://clerk.com)) and controls ([UI SDK](https://ui-sdk.dev)). Data lives in Postgres. To run it locally: `createdb life`, `bun install && bun run build:ui`, `cargo install topcoat-cli --version 0.11.0 --locked`, `cargo build && topcoat asset bundle`, then `DATABASE_URL=postgres://localhost/life LIFE_DEV_USER=dev ./target/debug/life` and open http://127.0.0.1:3000/app. `LIFE_DEV_USER` skips sign-in and works in debug builds only. For deployment see `Dockerfile` and `.env.example`.
 
 - **Three surfaces:** a terminal game, a desktop web app and a phone app.
 - **Five spheres:** health, mindfulness, money, efficiency, growth. The goal is balance.
