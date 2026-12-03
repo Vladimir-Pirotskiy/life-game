@@ -29,6 +29,14 @@ for f in build2 build3 build4 build5 build6 build7 build8; do python3 $f.py; don
 
 Все имена, числа и названия на экранах — данные для примера.
 
+## Деньги
+
+Игра бесплатная и открытая целиком, включая онлайн. Платных функций нет. Проект живёт на донаты: GitHub Sponsors, Ko-fi и криптокошелёк. Ссылки появятся здесь, когда будут заведены аккаунты.
+
+## Лицензия
+
+[AGPL-3.0](LICENSE). Игрой можно пользоваться и менять её как угодно. Кто запускает изменённую версию как сервис для других людей, обязан открыть свой код.
+
 ---
 
 # Life (English)
@@ -46,3 +54,7 @@ A game that turns everyday life into levelling up a hero: you type or say what y
 - **Two languages:** Russian and English.
 
 Mockups live in `mockups/canvas/project/`; build them with the Python 3 scripts in `mockups/` (no dependencies). All names and numbers on the screens are sample data.
+
+**Money.** The whole game is free and open, online included. There are no paid features. The project runs on donations: GitHub Sponsors, Ko-fi and a crypto wallet. Links will appear here once the accounts exist.
+
+**Licence.** [AGPL-3.0](LICENSE). Use and change the game freely. If you run a modified version as a service for other people, you must publish your code.

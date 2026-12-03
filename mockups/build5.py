@@ -30,6 +30,7 @@ subNote: 'You sign in to ' + clis[s.p] + ' on your computer and the game talks t
 voice: 'Voice', speak: 'Reply out loud', hands: 'Hands-free: the conversation goes on until you say "stop"', voiceNote: 'Audio is not stored. Only the text is saved.',
 none: 'The game also works without an agent: entries are parsed by simple rules, without the voice conversation.',
 game: 'Game mode', gm: ['Solo', 'With friends', 'With everyone'], gNote: { solo: 'Only you. No account, the data stays on this device.', friends: 'A squad of up to 6 friends by invite code: a shared quest, a duel, a feed. Needs an account, one for the terminal, the web and the phone.', all: 'The squad plus a weekly league of 20 players of your pace. Needs an account.' }[s.game],
+sup: 'Support', supNote: 'The game is free and open, online included. Donations pay for the server and development. A donation unlocks nothing in the game.', supCrypto: 'Crypto wallet', src: 'Source code, AGPL-3.0 licence',
 see: 'What others see', seeNote: 'Nobody sees the text of your entries. A hidden sphere still counts toward your rhythm. A single quest or task is hidden on its own card: the squad sees the progress without the name.', vo: ['Hidden', 'Squad', 'Everyone'], always: 'Level, race, rhythm and the shape of the week are visible to the squad.'
 } : {
 title: 'Настройки', lang: 'Язык', langNote: 'Записи понимаются на обоих языках, какой бы ты ни выбрал.',
@@ -40,6 +41,7 @@ subNote: 'Ты входишь в ' + clis[s.p] + ' на своём компью�
 voice: 'Голос', speak: 'Отвечать голосом', hands: 'Без рук: разговор идёт, пока не скажешь «стоп»', voiceNote: 'Звук не хранится. Сохраняется только текст.',
 none: 'Без агента игра тоже работает: записи разбираются простыми правилами, без голосового разговора.',
 game: 'Режим игры', gm: ['Один', 'С друзьями', 'Со всеми'], gNote: { solo: 'Только ты. Без аккаунта, данные остаются на этом устройстве.', friends: 'Отряд до 6 друзей по коду приглашения: общий квест, дуэль, лента. Нужен аккаунт, один на терминал, веб и телефон.', all: 'Отряд и недельная лига из 20 игроков твоего темпа. Нужен аккаунт.' }[s.game],
+sup: 'Поддержать', supNote: 'Игра бесплатная и открытая, включая онлайн. Донаты идут на сервер и разработку. За донат в игре ничего не открывается.', supCrypto: 'Криптокошелёк', src: 'Исходный код, лицензия AGPL-3.0',
 see: 'Что видят другие', seeNote: 'Текст твоих записей не видит никто. Скрытая сфера всё равно идёт в ритм. Отдельный квест или задача скрывается на своей карточке: отряд увидит прогресс без названия.', vo: ['Скрыта', 'Отряду', 'Всем'], always: 'Уровень, раса, ритм и форма недели видны отряду.'
 };
 return {
@@ -84,11 +86,15 @@ VIS = """<sc-if value="{{ online }}" hint-placeholder-val="{{ true }}">
 </div>
 """ + note('seeNote')) + """</sc-if>
 """
+def link(label, primary=False):
+    st = 'border: 0; background: {{c.acc}}; color: {{c.accFg}}; font-weight: 600' if primary else 'border: 1px solid {{c.line}}; background: {{c.card}}; color: {{c.fg}}; font-weight: 500'
+    return '<a href="#" class="tap" style="min-height: 48px; padding: 0 20px; border-radius: 24px; ' + st + '; font-size: 15px; display: flex; align-items: center">' + label + '</a>'
+SUP = row('{{v.sup}}', note('supNote') + '<div style="display: flex; flex-wrap: wrap; gap: 8px">' + link('GitHub Sponsors', True) + link('Ko-fi') + link('{{v.supCrypto}}') + '</div>\n<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; color: {{c.dim}}; text-decoration: underline; text-underline-offset: 3px">{{v.src}}</a>\n')
 page = b.head("Life — настройки") + b.ROOT + b.sidebar('settings') + """
 <main style="flex: 1 1 560px; min-width: 0; min-height: 100vh; box-sizing: border-box; padding: 40px 40px; display: flex; flex-direction: column; align-items: center">
 <div style="width: 100%; max-width: 720px; display: flex; flex-direction: column">
 <h1 style="margin: 0 0 28px; font-family: SERIF; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: -0.015em">{{v.title}}</h1>
-""" + row('{{v.lang}}', seg('langs', '{{v.lang}}') + note('langNote')) + row('{{v.look}}', seg('themes', '{{v.look}}')) + row('{{v.game}}', seg('games', '{{v.game}}') + note('gNote')) + VIS + row('{{v.agent}}', agent) + row('{{v.voice}}', toggle('speak') + toggle('hands') + note('voiceNote')) + """</div>
+""" + row('{{v.lang}}', seg('langs', '{{v.lang}}') + note('langNote')) + row('{{v.look}}', seg('themes', '{{v.look}}')) + row('{{v.game}}', seg('games', '{{v.game}}') + note('gNote')) + VIS + row('{{v.agent}}', agent) + row('{{v.voice}}', toggle('speak') + toggle('hands') + note('voiceNote')) + SUP + """</div>
 </main>
 </div>
 """ + b.tail(1280, LOGIC)

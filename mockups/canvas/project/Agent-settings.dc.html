@@ -116,6 +116,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #C2481F;outline-offset:2p
 <div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.voiceNote}}</div>
 </div>
 </section>
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 28px 0; border-top: 1px solid {{c.line}}">
+<h2 style="flex: 0 0 160px; margin: 0; padding-top: 10px; font-family: 'Literata', Georgia, serif; font-size: 20px; font-weight: 600; line-height: 1.2">{{v.sup}}</h2>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 14px; color: {{c.dim}}; text-wrap: pretty; max-width: 60ch">{{v.supNote}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><a href="#" class="tap" style="min-height: 48px; padding: 0 20px; border-radius: 24px; border: 0; background: {{c.acc}}; color: {{c.accFg}}; font-weight: 600; font-size: 15px; display: flex; align-items: center">GitHub Sponsors</a><a href="#" class="tap" style="min-height: 48px; padding: 0 20px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}; color: {{c.fg}}; font-weight: 500; font-size: 15px; display: flex; align-items: center">Ko-fi</a><a href="#" class="tap" style="min-height: 48px; padding: 0 20px; border-radius: 24px; border: 1px solid {{c.line}}; background: {{c.card}}; color: {{c.fg}}; font-weight: 500; font-size: 15px; display: flex; align-items: center">{{v.supCrypto}}</a></div>
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; color: {{c.dim}}; text-decoration: underline; text-underline-offset: 3px">{{v.src}}</a>
+</div>
+</section>
 </div>
 </main>
 </div>
@@ -244,6 +252,7 @@ subNote: 'You sign in to ' + clis[s.p] + ' on your computer and the game talks t
 voice: 'Voice', speak: 'Reply out loud', hands: 'Hands-free: the conversation goes on until you say "stop"', voiceNote: 'Audio is not stored. Only the text is saved.',
 none: 'The game also works without an agent: entries are parsed by simple rules, without the voice conversation.',
 game: 'Game mode', gm: ['Solo', 'With friends', 'With everyone'], gNote: { solo: 'Only you. No account, the data stays on this device.', friends: 'A squad of up to 6 friends by invite code: a shared quest, a duel, a feed. Needs an account, one for the terminal, the web and the phone.', all: 'The squad plus a weekly league of 20 players of your pace. Needs an account.' }[s.game],
+sup: 'Support', supNote: 'The game is free and open, online included. Donations pay for the server and development. A donation unlocks nothing in the game.', supCrypto: 'Crypto wallet', src: 'Source code, AGPL-3.0 licence',
 see: 'What others see', seeNote: 'Nobody sees the text of your entries. A hidden sphere still counts toward your rhythm. A single quest or task is hidden on its own card: the squad sees the progress without the name.', vo: ['Hidden', 'Squad', 'Everyone'], always: 'Level, race, rhythm and the shape of the week are visible to the squad.'
 } : {
 title: 'Настройки', lang: 'Язык', langNote: 'Записи понимаются на обоих языках, какой бы ты ни выбрал.',
@@ -254,6 +263,7 @@ subNote: 'Ты входишь в ' + clis[s.p] + ' на своём компью�
 voice: 'Голос', speak: 'Отвечать голосом', hands: 'Без рук: разговор идёт, пока не скажешь «стоп»', voiceNote: 'Звук не хранится. Сохраняется только текст.',
 none: 'Без агента игра тоже работает: записи разбираются простыми правилами, без голосового разговора.',
 game: 'Режим игры', gm: ['Один', 'С друзьями', 'Со всеми'], gNote: { solo: 'Только ты. Без аккаунта, данные остаются на этом устройстве.', friends: 'Отряд до 6 друзей по коду приглашения: общий квест, дуэль, лента. Нужен аккаунт, один на терминал, веб и телефон.', all: 'Отряд и недельная лига из 20 игроков твоего темпа. Нужен аккаунт.' }[s.game],
+sup: 'Поддержать', supNote: 'Игра бесплатная и открытая, включая онлайн. Донаты идут на сервер и разработку. За донат в игре ничего не открывается.', supCrypto: 'Криптокошелёк', src: 'Исходный код, лицензия AGPL-3.0',
 see: 'Что видят другие', seeNote: 'Текст твоих записей не видит никто. Скрытая сфера всё равно идёт в ритм. Отдельный квест или задача скрывается на своей карточке: отряд увидит прогресс без названия.', vo: ['Скрыта', 'Отряду', 'Всем'], always: 'Уровень, раса, ритм и форма недели видны отряду.'
 };
 return {
