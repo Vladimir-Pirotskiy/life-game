@@ -30,7 +30,7 @@ subNote: 'You sign in to ' + clis[s.p] + ' on your computer and the game talks t
 voice: 'Voice', speak: 'Reply out loud', hands: 'Hands-free: the conversation goes on until you say "stop"', voiceNote: 'Audio is not stored. Only the text is saved.',
 none: 'The game also works without an agent: entries are parsed by simple rules, without the voice conversation.',
 game: 'Game mode', gm: ['Solo', 'With friends', 'With everyone'], gNote: { solo: 'Only you. No account, the data stays on this device.', friends: 'A squad of up to 6 friends by invite code: a shared quest, a duel, a feed. Needs an account, one for the terminal, the web and the phone.', all: 'The squad plus a weekly league of 20 players of your pace. Needs an account.' }[s.game],
-sup: 'Support', supNote: 'The game is free and open, online included. Donations pay for the server and development. A donation unlocks nothing in the game.', supCrypto: 'Crypto wallet', src: 'Source code, AGPL-3.0 licence',
+sup: 'Support', supNote: 'The game is free and open, online included. Donations are not connected yet. For now you can write to us or follow the project.', supBtn: 'Support the project', supHide: 'Close', fMail: 'Your email, if you want a reply', fMailPh: 'name@example.com', fMsg: 'Message', fMsgPh: 'How you would like to help, or anything you want to say', fSend: 'Send', fDone: 'Thank you. The message is sent.', soc: 'The project on social media', src: 'Source code, AGPL-3.0 licence',
 see: 'What others see', seeNote: 'Nobody sees the text of your entries. A hidden sphere still counts toward your rhythm. A single quest or task is hidden on its own card: the squad sees the progress without the name.', vo: ['Hidden', 'Squad', 'Everyone'], always: 'Level, race, rhythm and the shape of the week are visible to the squad.'
 } : {
 title: 'Настройки', lang: 'Язык', langNote: 'Записи понимаются на обоих языках, какой бы ты ни выбрал.',
@@ -41,7 +41,7 @@ subNote: 'Ты входишь в ' + clis[s.p] + ' на своём компью�
 voice: 'Голос', speak: 'Отвечать голосом', hands: 'Без рук: разговор идёт, пока не скажешь «стоп»', voiceNote: 'Звук не хранится. Сохраняется только текст.',
 none: 'Без агента игра тоже работает: записи разбираются простыми правилами, без голосового разговора.',
 game: 'Режим игры', gm: ['Один', 'С друзьями', 'Со всеми'], gNote: { solo: 'Только ты. Без аккаунта, данные остаются на этом устройстве.', friends: 'Отряд до 6 друзей по коду приглашения: общий квест, дуэль, лента. Нужен аккаунт, один на терминал, веб и телефон.', all: 'Отряд и недельная лига из 20 игроков твоего темпа. Нужен аккаунт.' }[s.game],
-sup: 'Поддержать', supNote: 'Игра бесплатная и открытая, включая онлайн. Донаты идут на сервер и разработку. За донат в игре ничего не открывается.', supCrypto: 'Криптокошелёк', src: 'Исходный код, лицензия AGPL-3.0',
+sup: 'Поддержать', supNote: 'Игра бесплатная и открытая, включая онлайн. Приём донатов ещё не подключён. Пока можно написать нам или подписаться на проект.', supBtn: 'Поддержать проект', supHide: 'Свернуть', fMail: 'Твоя почта, если нужен ответ', fMailPh: 'name@example.com', fMsg: 'Сообщение', fMsgPh: 'Чем хочешь помочь или что хочешь сказать', fSend: 'Отправить', fDone: 'Спасибо. Сообщение отправлено.', soc: 'Проект в соцсетях', src: 'Исходный код, лицензия AGPL-3.0',
 see: 'Что видят другие', seeNote: 'Текст твоих записей не видит никто. Скрытая сфера всё равно идёт в ритм. Отдельный квест или задача скрывается на своей карточке: отряд увидит прогресс без названия.', vo: ['Скрыта', 'Отряду', 'Всем'], always: 'Уровень, раса, ритм и форма недели видны отряду.'
 };
 return {
@@ -52,6 +52,7 @@ provs: [seg('p', 'claude', 'Claude'), seg('p', 'gpt', 'GPT'), seg('p', 'gemini',
 modes: [seg('m', 'key', v.key), seg('m', 'sub', v.sub)],
 isKey: s.m === 'key', isSub: s.m === 'sub',
 speak: tog('speak'), hands: tog('hands'),
+supOpen: !!s.sup, supLabel: s.sup ? v.supHide : v.supBtn, supToggle: function () { self.setState({ sup: !s.sup }); }, supForm: !s.supSent, supSent: !!s.supSent, supSend: function () { self.setState({ supSent: true }); },
 games: [seg('game', 'solo', v.gm[0]), seg('game', 'friends', v.gm[1]), seg('game', 'all', v.gm[2])], online: s.game !== 'solo',
 visRows: ['h', 'm', 'g', 'e', 'd'].map(function (k) { return { label: t.sph[k], color: c[k], opts: v.vo.map(function (lab, i) { var on = s.vis[k] === i; return { label: lab, on: on, bg: on ? c.fg : 'transparent', fg: on ? c.bg : c.fg, pick: function () { var m = Object.assign({}, s.vis); m[k] = i; self.setState({ vis: m }); } }; }) }; })
 };
@@ -89,7 +90,25 @@ VIS = """<sc-if value="{{ online }}" hint-placeholder-val="{{ true }}">
 def link(label, primary=False):
     st = 'border: 0; background: {{c.acc}}; color: {{c.accFg}}; font-weight: 600' if primary else 'border: 1px solid {{c.line}}; background: {{c.card}}; color: {{c.fg}}; font-weight: 500'
     return '<a href="#" class="tap" style="min-height: 48px; padding: 0 20px; border-radius: 24px; ' + st + '; font-size: 15px; display: flex; align-items: center">' + label + '</a>'
-SUP = row('{{v.sup}}', note('supNote') + '<div style="display: flex; flex-wrap: wrap; gap: 8px">' + link('GitHub Sponsors', True) + link('Ko-fi') + link('{{v.supCrypto}}') + '</div>\n<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; color: {{c.dim}}; text-decoration: underline; text-underline-offset: 3px">{{v.src}}</a>\n')
+SUP = row('{{v.sup}}', note('supNote') + """<button type="button" class="tap" onClick="{{ supToggle }}" aria-expanded="{{ supOpen }}" style="align-self: flex-start; min-height: 48px; padding: 0 22px; border-radius: 24px; border: 0; background: {{c.acc}}; color: {{c.accFg}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{supLabel}}</button>
+<sc-if value="{{ supOpen }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px; padding-top: 8px">
+<sc-if value="{{ supForm }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 420px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="supmail" style="font-size: 14px; font-weight: 600">{{v.fMail}}</label><div class="field" style="FIELD"><input id="supmail" type="email" autocomplete="email" placeholder="{{v.fMailPh}}" style="flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 0; background: transparent; color: {{c.fg}}; font-family: inherit; font-size: 16px"></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="supmsg" style="font-size: 14px; font-weight: 600">{{v.fMsg}}</label><div class="field" style="FIELD"><textarea id="supmsg" rows="3" placeholder="{{v.fMsgPh}}" style="flex: 1; min-width: 0; padding: 12px 16px; border: 0; outline: none; resize: vertical; background: transparent; color: {{c.fg}}; font-family: inherit; font-size: 16px; line-height: 1.45"></textarea></div></div>
+<button type="button" class="tap" onClick="{{ supSend }}" style="align-self: flex-start; min-height: 48px; padding: 0 22px; border-radius: 24px; border: 0; background: {{c.fg}}; color: {{c.bg}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{v.fSend}}</button>
+</div>
+</sc-if>
+<sc-if value="{{ supSent }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-weight: 600">{{v.fDone}}</div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; font-weight: 600">{{v.soc}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">""" + link('GitHub') + link('Telegram') + link('X') + """</div>
+</div>
+</div>
+</sc-if>
+<a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; color: {{c.dim}}; text-decoration: underline; text-underline-offset: 3px">{{v.src}}</a>
+""")
 page = b.head("Life — настройки") + b.ROOT + b.sidebar('settings') + """
 <main style="flex: 1 1 560px; min-width: 0; min-height: 100vh; box-sizing: border-box; padding: 40px 40px; display: flex; flex-direction: column; align-items: center">
 <div style="width: 100%; max-width: 720px; display: flex; flex-direction: column">
@@ -98,4 +117,4 @@ page = b.head("Life — настройки") + b.ROOT + b.sidebar('settings') + 
 </main>
 </div>
 """ + b.tail(1280, LOGIC)
-open(os.path.join(b.out, 'Agent-settings.dc.html'), 'w', encoding='utf-8').write(page.replace('SERIF', b.SERIF))
+open(os.path.join(b.out, 'Agent-settings.dc.html'), 'w', encoding='utf-8').write(page.replace('SERIF', b.SERIF).replace('style="FIELD"', 'style="display: flex; border-radius: 12px; border: 1px solid {{c.line}}; background: {{c.card}}"'))
