@@ -3,7 +3,7 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use sqlx::{PgPool, postgres::PgPoolOptions};
 
-use crate::core::{Sphere, XP_MANUAL, parse::Parsed, stats::Agg};
+use crate::core::{Part, Sphere, XP_MANUAL, stats::Agg};
 
 pub struct Entry {
     pub id: i64,
@@ -13,6 +13,8 @@ pub struct Entry {
     pub sphere: Option<Sphere>,
     pub xp: i32,
     pub minutes: Option<i32>,
+    /// The agent's short name for an action outside the rule list.
+    pub label: Option<String>,
 }
 
 pub async fn connect(url: &str) -> Result<PgPool, sqlx::Error> {
@@ -21,24 +23,32 @@ pub async fn connect(url: &str) -> Result<PgPool, sqlx::Error> {
     Ok(pool)
 }
 
-pub async fn add(pool: &PgPool, user: &str, day: NaiveDate, text: &str, parsed: &Parsed) -> Result<(), sqlx::Error> {
-    sqlx::query("insert into entries (user_id, day, text, action, sphere, xp, minutes) values ($1, $2, $3, $4, $5, $6, $7)")
-        .bind(user)
-        .bind(day)
-        .bind(text)
-        .bind(parsed.action)
-        .bind(parsed.sphere.map(Sphere::code))
-        .bind(parsed.xp)
-        .bind(parsed.minutes)
-        .execute(pool)
-        .await?;
+/// Saves one deed. `at` is now unless given (a deed taken from an older entry keeps its time).
+pub async fn add<'e, E>(executor: E, user: &str, day: NaiveDate, at: Option<DateTime<Utc>>, part: &Part) -> Result<(), sqlx::Error>
+where
+    E: sqlx::PgExecutor<'e>,
+{
+    sqlx::query(
+        "insert into entries (user_id, day, at, text, action, sphere, xp, minutes, label) values ($1, $2, coalesce($3, now()), $4, $5, $6, $7, $8, $9)",
+    )
+    .bind(user)
+    .bind(day)
+    .bind(at)
+    .bind(&part.text)
+    .bind(part.parsed.action)
+    .bind(part.parsed.sphere.map(Sphere::code))
+    .bind(part.parsed.xp)
+    .bind(part.parsed.minutes)
+    .bind(&part.label)
+    .execute(executor)
+    .await?;
     Ok(())
 }
 
 /// The player's entries of one day, oldest first.
 pub async fn day_entries(pool: &PgPool, user: &str, day: NaiveDate) -> Result<Vec<Entry>, sqlx::Error> {
-    let rows: Vec<(i64, DateTime<Utc>, String, String, Option<String>, i32, Option<i32>)> = sqlx::query_as(
-        "select id, at, text, action, sphere, xp, minutes from entries where user_id = $1 and day = $2 order by id",
+    let rows: Vec<(i64, DateTime<Utc>, String, String, Option<String>, i32, Option<i32>, Option<String>)> = sqlx::query_as(
+        "select id, at, text, action, sphere, xp, minutes, label from entries where user_id = $1 and day = $2 order by id",
     )
     .bind(user)
     .bind(day)
@@ -46,7 +56,7 @@ pub async fn day_entries(pool: &PgPool, user: &str, day: NaiveDate) -> Result<Ve
     .await?;
     Ok(rows
         .into_iter()
-        .map(|(id, at, text, action, sphere, xp, minutes)| Entry {
+        .map(|(id, at, text, action, sphere, xp, minutes, label)| Entry {
             id,
             at,
             text,
@@ -54,6 +64,7 @@ pub async fn day_entries(pool: &PgPool, user: &str, day: NaiveDate) -> Result<Ve
             sphere: sphere.as_deref().and_then(Sphere::from_code),
             xp,
             minutes,
+            label,
         })
         .collect())
 }
@@ -88,6 +99,34 @@ pub async fn assign(pool: &PgPool, user: &str, id: i64, sphere: Sphere) -> Resul
         .execute(pool)
         .await?;
     Ok(())
+}
+
+/// An entry of the player's that still has no sphere: its day, time and text.
+pub async fn unsorted(pool: &PgPool, user: &str, id: i64) -> Result<Option<(NaiveDate, DateTime<Utc>, String)>, sqlx::Error> {
+    sqlx::query_as("select day, at, text from entries where id = $1 and user_id = $2 and sphere is null")
+        .bind(id)
+        .bind(user)
+        .fetch_optional(pool)
+        .await
+}
+
+/// Puts the deeds the agent read in place of an entry that had no sphere, all or nothing.
+/// Nothing happens when the entry is gone or was sorted meanwhile.
+pub async fn replace(pool: &PgPool, user: &str, id: i64, parts: &[Part]) -> Result<(), sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    let old: Option<(NaiveDate, DateTime<Utc>)> =
+        sqlx::query_as("delete from entries where id = $1 and user_id = $2 and sphere is null returning day, at")
+            .bind(id)
+            .bind(user)
+            .fetch_optional(&mut *tx)
+            .await?;
+    let Some((day, at)) = old else {
+        return Ok(());
+    };
+    for part in parts {
+        add(&mut *tx, user, day, Some(at), part).await?;
+    }
+    tx.commit().await
 }
 
 /// Removes the player's latest entry, when it is the one named and belongs to `day`.

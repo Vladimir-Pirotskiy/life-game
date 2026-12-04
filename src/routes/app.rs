@@ -19,10 +19,10 @@ use topcoat::{
 
 use super::state;
 use crate::{
+    agent,
     auth::require_user,
     core::{
         Sphere, XP_DAY_QUEST, XP_JOB_QUEST,
-        parse::{parse, split},
         stats::{Job, Stats},
     },
     db,
@@ -83,6 +83,7 @@ async fn today(cx: &Cx) -> Result<impl View> {
     let now = stats.day(day);
     let job = stats.job(day);
     let last_id = entries.last().map(|entry| entry.id);
+    let agent_on = agent::credential(cx).is_some();
     let fresh = Utc::now() - chrono::Duration::seconds(6);
     let chips = match lang {
         Lang::Ru => ["скакалка 10 мин", "медитация 10 мин", "записал расходы", "откликнулся на вакансию"],
@@ -179,13 +180,17 @@ async fn today(cx: &Cx) -> Result<impl View> {
                                         <div class="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[17px]">
                                             <span class="dot" style=(format!("background:{}", sphere.css_var()))></span>
                                             <b class="font-semibold">
-                                                (lang.action(&entry.action))
+                                                (entry.label.as_deref().unwrap_or(lang.action(&entry.action)))
                                                 if let Some(minutes) = entry.minutes {
                                                     " · " (minutes) " " (lang.s("мин", "min"))
                                                 }
                                             </b>
                                             <span class="text-muted-foreground">(lang.sphere(sphere))</span>
-                                            <b class="font-semibold tabular-nums">"+" (entry.xp) " XP"</b>
+                                            if entry.xp > 0 {
+                                                <b class="font-semibold tabular-nums">"+" (entry.xp) " XP"</b>
+                                            } else {
+                                                <span class="text-muted-foreground">(lang.s("без XP", "no XP"))</span>
+                                            }
                                             if Some(entry.id) == last_id {
                                                 undo(id: entry.id, label: lang.s("Отменить", "Undo"))
                                             }
@@ -198,6 +203,11 @@ async fn today(cx: &Cx) -> Result<impl View> {
                                                 (lang.s("Не понял запись. К какой сфере её отнести?", "Not sure about this one. Which sphere is it?"))
                                             </p>
                                             <div class="mt-2 flex flex-wrap gap-2">
+                                                if agent_on {
+                                                    <button formaction="/app/entries/agent" class="chip chip-agent">
+                                                        (lang.s("Пусть разберёт агент", "Let the agent sort it"))
+                                                    </button>
+                                                }
                                                 for sphere in Sphere::ALL {
                                                     <button name="sphere" value=(sphere.code()) class="chip gap-2">
                                                         <span class="dot" style=(format!("background:{}", sphere.css_var()))></span>
@@ -357,8 +367,27 @@ async fn add(cx: &Cx, Form(form): Form<Add>) -> Result<SeeOther> {
     let user = require_user(cx)?;
     let day = prefs(cx).today();
     let pool = &state(cx).db;
-    for part in split(&form.text) {
-        db::add(pool, &user.id, day, &part, &parse(&part)).await?;
+    for part in agent::read_entry(cx, &form.text).await {
+        db::add(pool, &user.id, day, None, &part).await?;
+    }
+    Ok(see_other("/app"))
+}
+
+#[derive(Deserialize)]
+struct Ask {
+    id: i64,
+}
+
+/// The agent reads an entry that is still waiting for a sphere and puts its deeds in its place.
+#[route(POST "/app/entries/agent")]
+async fn ask_agent(cx: &Cx, Form(form): Form<Ask>) -> Result<SeeOther> {
+    let user = require_user(cx)?;
+    let pool = &state(cx).db;
+    if let (Some((_, _, text)), Some(credential)) = (db::unsorted(pool, &user.id, form.id).await?, agent::credential(cx)) {
+        match agent::read(&text, &state(cx).config.agent_model, credential).await {
+            Ok(parts) => db::replace(pool, &user.id, form.id, &parts).await?,
+            Err(problem) => eprintln!("life: {problem}"),
+        }
     }
     Ok(see_other("/app"))
 }

@@ -54,7 +54,29 @@ impl Sphere {
 
 /// XP for an entry the game did not recognise, once the player picks its sphere.
 pub const XP_MANUAL: i32 = 10;
+/// XP for a deed the agent recognised outside the rule list: the same as picking it by hand.
+pub const XP_AGENT: i32 = 10;
 /// Bonus for a day with both steps of the day quest.
 pub const XP_DAY_QUEST: i64 = 50;
 /// Bonus for a week with all four steps of the job-search quest.
 pub const XP_JOB_QUEST: i64 = 200;
+
+/// One deed taken from what the player typed, ready to be saved.
+#[derive(Debug)]
+pub struct Part {
+    /// The player's own words for this deed.
+    pub text: String,
+    /// The agent's short name for a deed outside the rule list.
+    pub label: Option<String>,
+    pub parsed: parse::Parsed,
+}
+
+impl Part {
+    /// Reads every part by the rules alone.
+    pub fn by_rules(text: &str) -> Vec<Part> {
+        parse::split(text)
+            .into_iter()
+            .map(|text| Part { parsed: parse::parse(&text), text, label: None })
+            .collect()
+    }
+}

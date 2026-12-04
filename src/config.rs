@@ -27,6 +27,10 @@ impl Clerk {
 pub struct Config {
     pub database_url: String,
     pub clerk: Option<Clerk>,
+    /// Key for Vercel AI Gateway when not running on Vercel (there each request brings a token).
+    pub ai_key: Option<String>,
+    /// The model the agent asks.
+    pub agent_model: String,
     /// Debug builds only: act as this user without signing in. Lets a contributor run the game
     /// with no Clerk application. Release builds never read it.
     pub dev_user: Option<String>,
@@ -48,7 +52,9 @@ impl Config {
         if clerk.is_none() && dev_user.is_none() {
             return Err("CLERK_PUBLISHABLE_KEY is not set (a debug build can use LIFE_DEV_USER instead)".into());
         }
-        Ok(Config { database_url, clerk, dev_user })
+        let ai_key = var("AI_GATEWAY_API_KEY");
+        let agent_model = var("LIFE_AGENT_MODEL").unwrap_or_else(|| crate::agent::DEFAULT_MODEL.into());
+        Ok(Config { database_url, clerk, ai_key, agent_model, dev_user })
     }
 }
 

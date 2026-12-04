@@ -55,6 +55,8 @@ DATABASE_URL=postgres://localhost/life LIFE_DEV_USER=dev ./target/debug/life
 | `CLERK_PUBLISHABLE_KEY` | публичный ключ приложения Clerk |
 | `APP_ORIGINS` | адреса, с которых открывается игра, через запятую |
 
+Агент, который разбирает непонятные правилам записи, ходит в Vercel AI Gateway. На Vercel ему ничего не нужно: платформа даёт каждому запросу временный токен. На другом хостинге задай `AI_GATEWAY_API_KEY`; модель меняется переменной `LIFE_AGENT_MODEL` (по умолчанию `anthropic/claude-haiku-5.5`). Без ключа игра, как раньше, просит выбрать сферу самому.
+
 Таблицы сервер создаёт сам при старте. Ключи, которыми Clerk подписывает сессии, он скачивает у Clerk один раз при старте; чтобы обойтись без этого запроса, задай `CLERK_JWT_KEY` («JWKS Public Key» в формате PEM).
 
 Тот же сервер собирается и в контейнер: `Dockerfile` (для Google Cloud Run есть `deploy/gcp.sh`).

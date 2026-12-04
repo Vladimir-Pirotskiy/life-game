@@ -101,6 +101,16 @@ pub fn parse(part: &str) -> Parsed {
     }
 }
 
+/// What the rules give a known action, looked up by its key. `None` for an unknown key.
+pub fn known(action: &str, minutes: Option<i32>) -> Option<Parsed> {
+    RULES.iter().find(|rule| rule.action == action).map(|rule| Parsed {
+        action: rule.action,
+        sphere: Some(rule.sphere),
+        xp: rule.xp,
+        minutes: if rule.timed { minutes.filter(|n| (1..=24 * 60).contains(n)) } else { None },
+    })
+}
+
 /// The first whole number in the text, when it is a believable number of minutes.
 fn minutes(words: &[&str]) -> Option<i32> {
     words

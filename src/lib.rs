@@ -1,6 +1,7 @@
 //! The game server. Two entry points share it: `src/main.rs` is a plain HTTP server (your own
 //! machine, a container), `api/app.rs` is the same router as one Vercel function.
 
+mod agent;
 mod auth;
 mod config;
 mod core;
