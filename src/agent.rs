@@ -140,7 +140,8 @@ For every deed give:
 overspent, doomscrolled for hours, quarrelled. \"neutral\" for a plain fact or for something \
 not done (\"did not meditate\" is neutral, not bad: the game never punishes for what was skipped). A bad deed costs a little XP of that day only.
 
-Fragments about one deed belong together: \"took the kids to school, was not late\" is one deed. \
+Fragments about one deed belong together: \"took the kids to school, was not late\" is one deed, \
+and so is \"went to bed at 3, slept four hours\": one event told from two sides is one deed. \
 At most {MAX_PARTS} deeds."
     );
     let part = json!({
@@ -225,11 +226,29 @@ fn parts_from_reply(reply: &str) -> Result<Vec<Part>, String> {
         _ => return Err(format!("no JSON object in: {}", content.chars().take(200).collect::<String>())),
     };
     let reading: Reading = serde_json::from_str(json).map_err(|e| format!("unexpected answer: {e}"))?;
-    let parts: Vec<Part> = reading.parts.into_iter().filter_map(part).take(MAX_PARTS).collect();
+    let parts = one_minus_per_sphere(reading.parts.into_iter().filter_map(part).collect());
+    let parts: Vec<Part> = parts.into_iter().take(MAX_PARTS).collect();
     if parts.is_empty() {
         return Err("the answer has no deeds".into());
     }
     Ok(parts)
+}
+
+/// One entry costs at most one minus per sphere: \"went to bed at 3, slept four hours\" is one bad
+/// night even when the model splits it. Later bad deeds of the same sphere join the first one.
+fn one_minus_per_sphere(parts: Vec<Part>) -> Vec<Part> {
+    let mut kept: Vec<Part> = Vec::with_capacity(parts.len());
+    for part in parts {
+        let same = kept.iter_mut().find(|k| k.parsed.xp < 0 && part.parsed.xp < 0 && k.parsed.sphere == part.parsed.sphere);
+        match same {
+            Some(first) => {
+                let joined = format!("{}, {}", first.text, part.text);
+                first.text = joined.chars().take(MAX_TEXT).collect();
+            }
+            None => kept.push(part),
+        }
+    }
+    kept
 }
 
 fn part(raw: RawPart) -> Option<Part> {
@@ -312,6 +331,20 @@ mod tests {
         let parts = parts_from_reply(&reply(content)).unwrap();
         assert_eq!((parts[0].parsed.action, parts[0].parsed.xp), ("minus", -XP_MINUS));
         assert_eq!(parts[0].label.as_deref(), Some("Переел"));
+    }
+
+    #[test]
+    fn one_bad_night_told_twice_costs_one_minus() {
+        let content = r#"{"parts":[
+            {"text":"лег в 3 ночи","label":"Поздний отход ко сну","action":"other","sphere":"h","minutes":0,"effect":"bad"},
+            {"text":"сходил в зал","label":"Зал","action":"sport","sphere":"h","minutes":0,"effect":"good"},
+            {"text":"спал часа четыре","label":"Сон","action":"other","sphere":"h","minutes":0,"effect":"bad"},
+            {"text":"потратил всё на ерунду","label":"Траты","action":"other","sphere":"g","minutes":0,"effect":"bad"}
+        ]}"#;
+        let parts = parts_from_reply(&reply(content)).unwrap();
+        let minuses: Vec<(&str, Option<Sphere>)> = parts.iter().filter(|p| p.parsed.xp < 0).map(|p| (p.text.as_str(), p.parsed.sphere)).collect();
+        assert_eq!(minuses, [("лег в 3 ночи, спал часа четыре", Some(Sphere::Health)), ("потратил всё на ерунду", Some(Sphere::Money))]);
+        assert_eq!(parts.len(), 3, "the good deed in the same sphere stays as it is");
     }
 
     #[test]
