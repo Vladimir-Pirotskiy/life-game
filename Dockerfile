@@ -17,9 +17,10 @@ WORKDIR /src
 RUN cargo install topcoat-cli --version 0.11.0 --locked
 COPY Cargo.toml Cargo.lock rust-toolchain.toml build.rs styles.css ./
 COPY src ./src
+COPY api ./api
 COPY migrations ./migrations
 COPY --from=web /src/assets ./assets
-RUN cargo build --release --locked && topcoat asset bundle --release
+RUN cargo build --release --locked --bin life && topcoat asset bundle --release --bin life
 
 # 3. What actually runs: no shell, no package manager, not root.
 FROM gcr.io/distroless/cc-debian12:nonroot

@@ -1,7 +1,6 @@
 {
   "name": "life-web-assets",
   "private": true,
-  "type": "module",
   "scripts": {
     "build:ui": "bun build web/app.ts --outfile assets/app.js --minify --target browser"
   },

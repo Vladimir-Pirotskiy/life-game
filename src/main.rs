@@ -1,28 +1,19 @@
-mod auth;
-mod config;
-mod core;
-mod db;
-mod prefs;
-mod routes;
-mod ui;
+//! The game as a plain HTTP server: `HOST` and `PORT` pick the address, the asset bundle sits
+//! next to the executable.
 
-use sqlx::PgPool;
+use std::process::exit;
 
-/// What every request can reach: the settings and the database.
-pub struct State {
-    pub config: config::Config,
-    pub db: PgPool,
-}
+use topcoat::asset::AssetBundle;
 
 #[tokio::main]
 async fn main() {
-    let config = config::Config::from_env().unwrap_or_else(|problem| {
+    let state = life::State::from_env().await.unwrap_or_else(|problem| {
         eprintln!("life: {problem}");
-        std::process::exit(2);
+        exit(2);
     });
-    let db = db::connect(&config.database_url).await.unwrap_or_else(|problem| {
-        eprintln!("life: database: {problem}");
-        std::process::exit(2);
+    let assets = AssetBundle::load().unwrap_or_else(|problem| {
+        eprintln!("life: assets: {problem} (run `topcoat asset bundle` after building)");
+        exit(2);
     });
-    topcoat::start(routes::router(State { config, db })).await.unwrap();
+    topcoat::start(life::router(state, assets)).await.unwrap();
 }

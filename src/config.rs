@@ -60,11 +60,21 @@ fn clerk(publishable_key: String) -> Result<Clerk, String> {
         .replace("\\n", "\n");
     let key = DecodingKey::from_rsa_pem(pem.as_bytes())
         .map_err(|e| format!("CLERK_JWT_KEY is not an RSA public key in PEM: {e}"))?;
-    let origins: Vec<String> = match var("APP_ORIGINS") {
-        Some(list) => list.split(',').map(|o| o.trim().trim_end_matches('/').to_owned()).filter(|o| !o.is_empty()).collect(),
-        None if cfg!(debug_assertions) => vec!["http://localhost:3000".into(), "http://127.0.0.1:3000".into()],
-        None => return Err("APP_ORIGINS is not set: list the origins the game is served from, comma-separated".into()),
-    };
+    let mut origins: Vec<String> = var("APP_ORIGINS")
+        .map(|list| list.split(',').map(|o| o.trim().trim_end_matches('/').to_owned()).filter(|o| !o.is_empty()).collect())
+        .unwrap_or_default();
+    // On Vercel every deployment is told its own addresses, so they need no listing by hand.
+    for name in ["VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"] {
+        if let Some(host) = var(name) {
+            origins.push(format!("https://{host}"));
+        }
+    }
+    if origins.is_empty() {
+        if !cfg!(debug_assertions) {
+            return Err("APP_ORIGINS is not set: list the origins the game is served from, comma-separated".into());
+        }
+        origins = vec!["http://localhost:3000".into(), "http://127.0.0.1:3000".into()];
+    }
     Ok(Clerk { issuer: format!("https://{frontend_api}"), publishable_key, frontend_api, key, origins })
 }
 

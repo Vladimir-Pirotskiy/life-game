@@ -4,6 +4,7 @@ __pycache__/
 site/public/
 .vercel/
 /target
+/dist
 node_modules/
 .env
 .env.*

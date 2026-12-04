@@ -42,12 +42,12 @@ const LITERATA: Font = fontsource_font!(
 /// The browser side, built from `web/app.ts` with `bun run build:ui`.
 const APP_JS: Asset = asset!("assets/app.js");
 
-pub fn router(state: State) -> Router {
+pub fn router(state: State, assets: AssetBundle) -> Router {
     module_router!()
         .discover()
         .app_context(state)
         .cookies()
-        .assets(AssetBundle::load().unwrap())
+        .assets(assets)
         .build()
 }
 

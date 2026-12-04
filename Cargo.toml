@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.99"
 license = "AGPL-3.0-only"
 publish = false
+default-run = "life"
 
 [dependencies]
 base64 = "0.23.1"
@@ -17,8 +18,16 @@ tokio = { version = "1.51.1", features = ["macros", "rt-multi-thread"] }
 # Topcoat breaks between minor versions; move this pin on purpose, never by accident.
 topcoat = { version = "=0.11.0", default-features = false, features = ["asset", "compression", "cookie", "discover", "font-fontsource", "router", "runtime", "serve", "tailwind", "ui", "view"] }
 
+# Only `api/app.rs` uses this: it speaks Vercel's function protocol.
+vercel_runtime = "2.4.1"
+
 [build-dependencies]
 topcoat = { version = "=0.11.0", default-features = false, features = ["tailwind"] }
+
+# The Vercel function. Vercel's Rust builder finds it by this path.
+[[bin]]
+name = "life-vercel"
+path = "api/app.rs"
 
 # Speed up compilation while keeping file and line numbers in error backtraces.
 [profile.dev]

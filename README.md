@@ -33,26 +33,29 @@
 createdb life
 bun install && bun run build:ui
 cargo install topcoat-cli --version 0.11.0 --locked
-cargo build && topcoat asset bundle
+cargo build --bin life && topcoat asset bundle --bin life
 DATABASE_URL=postgres://localhost/life LIFE_DEV_USER=dev ./target/debug/life
 ```
 
-Игра откроется на http://127.0.0.1:3000/app. `LIFE_DEV_USER` отключает вход и работает только в отладочной сборке; релизная сборка его не читает. Для настоящего входа заполни переменные из `.env.example`. После правок `web/app.ts` повтори `bun run build:ui`, после любой сборки — `topcoat asset bundle`.
+Игра откроется на http://127.0.0.1:3000/app. `LIFE_DEV_USER` отключает вход и работает только в отладочной сборке; релизная сборка его не читает. Для настоящего входа заполни переменные из `.env.example`. После правок `web/app.ts` повтори `bun run build:ui`, после любой сборки — `topcoat asset bundle --bin life`.
 
 Тесты: `cargo test` (нужен `openssl` в PATH: тесты входа делают себе временный ключ).
 
 ### Выкладка
 
-`Dockerfile` собирает один контейнер. Он рассчитан на Google Cloud Run, но подойдёт любой хостинг контейнеров. Серверу нужны четыре переменные:
+Игра выкладывается на [Vercel](https://vercel.com) одной функцией на Rust (`api/app.rs`); сайт с макетами рядом с ней остаётся статическим. Достаточно импортировать репозиторий в Vercel: настройки лежат в `vercel.json`, а `build.sh` Vercel запускает сам перед сборкой функции.
+
+Серверу нужны три переменные окружения:
 
 | Переменная | Что это |
 |---|---|
 | `DATABASE_URL` | строка подключения к Postgres (например, Neon) |
 | `CLERK_PUBLISHABLE_KEY` | публичный ключ приложения Clerk |
 | `CLERK_JWT_KEY` | «JWKS Public Key» из Clerk в формате PEM |
-| `APP_ORIGINS` | адреса, с которых открывается игра, через запятую |
 
-Таблицы сервер создаёт сам при старте.
+Таблицы сервер создаёт сам при старте. Свои адреса на Vercel он узнаёт сам; на другом хостинге их надо перечислить в `APP_ORIGINS` через запятую.
+
+Тот же сервер собирается и в контейнер: `Dockerfile` (для Google Cloud Run есть `deploy/gcp.sh`).
 
 ## Макеты
 
@@ -85,7 +88,7 @@ A game that turns everyday life into levelling up a hero: you type or say what y
 
 **Status: first web version.** Sign-in, Today, Progress and Settings work. The agent, voice, playing with others and the terminal game exist only as mockups so far.
 
-The server is Rust ([Topcoat](https://github.com/tokio-rs/topcoat)) and renders whole pages; the browser runs only sign-in ([Clerk](https://clerk.com)) and controls ([UI SDK](https://ui-sdk.dev)). Data lives in Postgres. To run it locally: `createdb life`, `bun install && bun run build:ui`, `cargo install topcoat-cli --version 0.11.0 --locked`, `cargo build && topcoat asset bundle`, then `DATABASE_URL=postgres://localhost/life LIFE_DEV_USER=dev ./target/debug/life` and open http://127.0.0.1:3000/app. `LIFE_DEV_USER` skips sign-in and works in debug builds only. For deployment see `Dockerfile` and `.env.example`.
+The server is Rust ([Topcoat](https://github.com/tokio-rs/topcoat)) and renders whole pages; the browser runs only sign-in ([Clerk](https://clerk.com)) and controls ([UI SDK](https://ui-sdk.dev)). Data lives in Postgres. To run it locally: `createdb life`, `bun install && bun run build:ui`, `cargo install topcoat-cli --version 0.11.0 --locked`, `cargo build --bin life && topcoat asset bundle --bin life`, then `DATABASE_URL=postgres://localhost/life LIFE_DEV_USER=dev ./target/debug/life` and open http://127.0.0.1:3000/app. `LIFE_DEV_USER` skips sign-in and works in debug builds only. It deploys to Vercel as one Rust function (`api/app.rs`, `vercel.json`, `build.sh`) or as a container (`Dockerfile`); the variables are in `.env.example`.
 
 - **Three surfaces:** a terminal game, a desktop web app and a phone app.
 - **Five spheres:** health, mindfulness, money, efficiency, growth. The goal is balance.
