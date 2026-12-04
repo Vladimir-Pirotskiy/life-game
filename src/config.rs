@@ -1,9 +1,9 @@
 //! Settings read from the environment once, at start.
 
-use std::env;
+use std::{env, time::Duration};
 
 use base64::Engine;
-use jsonwebtoken::DecodingKey;
+use jsonwebtoken::{DecodingKey, jwk::JwkSet};
 
 /// The Clerk application this server trusts.
 pub struct Clerk {
@@ -12,8 +12,8 @@ pub struct Clerk {
     pub frontend_api: String,
     /// The `iss` claim of every session token.
     pub issuer: String,
-    /// Public key that session tokens are signed with.
-    pub key: DecodingKey,
+    /// Public keys that session tokens are signed with: usually one, two while Clerk rotates.
+    pub keys: Vec<DecodingKey>,
     /// Origins the game is served from; the token's `azp` claim must be one of them.
     pub origins: Vec<String>,
 }
@@ -33,10 +33,15 @@ pub struct Config {
 }
 
 impl Config {
-    pub fn from_env() -> Result<Config, String> {
-        let database_url = var("DATABASE_URL").ok_or("DATABASE_URL is not set")?;
-        let clerk = match var("CLERK_PUBLISHABLE_KEY") {
-            Some(key) => Some(clerk(key)?),
+    pub async fn from_env() -> Result<Config, String> {
+        // Neon's Vercel integration sets both. The pooled address goes through PgBouncer, which
+        // breaks the session lock that migrations take, so the direct one is preferred.
+        let database_url = var("DATABASE_URL_UNPOOLED")
+            .or_else(|| var("DATABASE_URL"))
+            .ok_or("DATABASE_URL is not set")?;
+        // The second name is the one Clerk's Vercel integration sets.
+        let clerk = match var("CLERK_PUBLISHABLE_KEY").or_else(|| var("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")) {
+            Some(key) => Some(clerk(key).await?),
             None => None,
         };
         let dev_user = if cfg!(debug_assertions) { var("LIFE_DEV_USER") } else { None };
@@ -51,15 +56,17 @@ fn var(name: &str) -> Option<String> {
     env::var(name).ok().map(|v| v.trim().to_owned()).filter(|v| !v.is_empty())
 }
 
-fn clerk(publishable_key: String) -> Result<Clerk, String> {
+async fn clerk(publishable_key: String) -> Result<Clerk, String> {
     let frontend_api = frontend_api(&publishable_key)
         .ok_or("CLERK_PUBLISHABLE_KEY is not a Clerk publishable key")?;
-    let pem = var("CLERK_JWT_KEY")
-        .ok_or("CLERK_JWT_KEY is not set: copy the JWKS public key (PEM) from the Clerk dashboard")?
+    let keys = match var("CLERK_JWT_KEY") {
         // Secret stores often keep a PEM on one line with literal `\n`.
-        .replace("\\n", "\n");
-    let key = DecodingKey::from_rsa_pem(pem.as_bytes())
-        .map_err(|e| format!("CLERK_JWT_KEY is not an RSA public key in PEM: {e}"))?;
+        Some(pem) => vec![
+            DecodingKey::from_rsa_pem(pem.replace("\\n", "\n").as_bytes())
+                .map_err(|e| format!("CLERK_JWT_KEY is not an RSA public key in PEM: {e}"))?,
+        ],
+        None => published_keys(&frontend_api).await?,
+    };
     let mut origins: Vec<String> = var("APP_ORIGINS")
         .map(|list| list.split(',').map(|o| o.trim().trim_end_matches('/').to_owned()).filter(|o| !o.is_empty()).collect())
         .unwrap_or_default();
@@ -75,7 +82,43 @@ fn clerk(publishable_key: String) -> Result<Clerk, String> {
         }
         origins = vec!["http://localhost:3000".into(), "http://127.0.0.1:3000".into()];
     }
-    Ok(Clerk { issuer: format!("https://{frontend_api}"), publishable_key, frontend_api, key, origins })
+    Ok(Clerk { issuer: format!("https://{frontend_api}"), publishable_key, frontend_api, keys, origins })
+}
+
+/// Without `CLERK_JWT_KEY` the keys come from the address where Clerk publishes them. It is read
+/// once, at start, so checking a session token still needs no network call.
+async fn published_keys(frontend_api: &str) -> Result<Vec<DecodingKey>, String> {
+    let url = format!("https://{frontend_api}/.well-known/jwks.json");
+    let fetch = {
+        let url = url.clone();
+        move || -> Result<String, ureq::Error> {
+            ureq::get(&url)
+                .config()
+                // The connect budget is shared between the host's addresses, so one that does
+                // not answer (IPv6 on a network without it) still leaves time for the next.
+                .timeout_connect(Some(Duration::from_secs(4)))
+                .timeout_global(Some(Duration::from_secs(10)))
+                .build()
+                .call()?
+                .body_mut()
+                .read_to_string()
+        }
+    };
+    let body = tokio::task::spawn_blocking(fetch)
+        .await
+        .map_err(|e| format!("Clerk keys: {e}"))?
+        .map_err(|e| format!("Clerk keys: could not read {url}: {e}"))?;
+    keys_from_jwks(&body).map_err(|problem| format!("Clerk keys: {url}: {problem}"))
+}
+
+/// The RSA keys of a JWKS document.
+pub fn keys_from_jwks(json: &str) -> Result<Vec<DecodingKey>, String> {
+    let set: JwkSet = serde_json::from_str(json).map_err(|e| format!("not a key set: {e}"))?;
+    let keys: Vec<DecodingKey> = set.keys.iter().filter_map(|key| DecodingKey::from_jwk(key).ok()).collect();
+    if keys.is_empty() {
+        return Err("no usable key".into());
+    }
+    Ok(keys)
 }
 
 /// A publishable key is `pk_test_` or `pk_live_` followed by base64 of the Frontend API host and `$`.

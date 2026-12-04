@@ -31,7 +31,7 @@ pub fn verify(token: &str, clerk: &Clerk) -> Option<String> {
     // A session token carries no audience; `azp` below plays that role.
     validation.validate_aud = false;
     validation.leeway = 10;
-    let claims = decode::<Claims>(token, &clerk.key, &validation).ok()?.claims;
+    let claims = clerk.keys.iter().find_map(|key| decode::<Claims>(token, key, &validation).ok())?.claims;
     // Fail closed: a token that does not say which origin it was issued for is not accepted.
     let azp = claims.azp?;
     if !clerk.origins.iter().any(|origin| *origin == azp) {
@@ -83,7 +83,7 @@ mod tests {
     use serde::Serialize;
 
     use super::verify;
-    use crate::config::Clerk;
+    use crate::config::{Clerk, keys_from_jwks};
 
     const ISSUER: &str = "https://example.clerk.accounts.dev";
     const ORIGIN: &str = "https://life.example";
@@ -119,7 +119,7 @@ mod tests {
             publishable_key: String::new(),
             frontend_api: "example.clerk.accounts.dev".into(),
             issuer: ISSUER.into(),
-            key: DecodingKey::from_rsa_pem(ours().1.as_bytes()).unwrap(),
+            keys: vec![DecodingKey::from_rsa_pem(ours().1.as_bytes()).unwrap()],
             origins: vec![ORIGIN.into()],
         }
     }
@@ -197,5 +197,52 @@ mod tests {
     fn rejects_garbage() {
         assert_eq!(verify("", &clerk()), None);
         assert_eq!(verify("a.b.c", &clerk()), None);
+    }
+
+    /// The key set Clerk would publish for these public keys.
+    fn jwks(public_pems: &[&str]) -> String {
+        use base64::Engine;
+        let keys: Vec<String> = public_pems
+            .iter()
+            .enumerate()
+            .map(|(i, pem)| {
+                let path = std::env::temp_dir().join(format!("life-test-{}-pub-{i}-{:p}.pem", std::process::id(), pem.as_ptr()));
+                std::fs::write(&path, pem).unwrap();
+                let out = Command::new("openssl").args(["rsa", "-pubin", "-noout", "-modulus", "-in"]).arg(&path).output().unwrap();
+                std::fs::remove_file(&path).ok();
+                assert!(out.status.success());
+                let hex = String::from_utf8(out.stdout).unwrap();
+                let hex = hex.trim().strip_prefix("Modulus=").unwrap();
+                let bytes: Vec<u8> = (0..hex.len()).step_by(2).map(|at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap()).collect();
+                let n = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes);
+                format!(r#"{{"kty":"RSA","use":"sig","alg":"RS256","kid":"key_{i}","n":"{n}","e":"AQAB"}}"#)
+            })
+            .collect();
+        format!(r#"{{"keys":[{}]}}"#, keys.join(","))
+    }
+
+    #[test]
+    fn accepts_a_token_signed_by_a_published_key() {
+        let keys = keys_from_jwks(&jwks(&[&ours().1])).unwrap();
+        assert_eq!(verify(&sign(&good(), &ours().0), &Clerk { keys, ..clerk() }).as_deref(), Some("user_123"));
+    }
+
+    #[test]
+    fn accepts_either_key_while_clerk_rotates() {
+        let keys = keys_from_jwks(&jwks(&[&theirs().1, &ours().1])).unwrap();
+        assert_eq!(keys.len(), 2);
+        assert_eq!(verify(&sign(&good(), &ours().0), &Clerk { keys, ..clerk() }).as_deref(), Some("user_123"));
+    }
+
+    #[test]
+    fn a_published_key_of_someone_else_does_not_help() {
+        let keys = keys_from_jwks(&jwks(&[&theirs().1])).unwrap();
+        assert_eq!(verify(&sign(&good(), &ours().0), &Clerk { keys, ..clerk() }), None);
+    }
+
+    #[test]
+    fn refuses_a_key_set_with_nothing_usable() {
+        assert!(keys_from_jwks(r#"{"keys":[]}"#).is_err());
+        assert!(keys_from_jwks("<html>not found</html>").is_err());
     }
 }

@@ -13,10 +13,12 @@ chrono = { version = "0.4.45", default-features = false, features = ["std", "clo
 chrono-tz = "0.10.4"
 jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto", "use_pem"] }
 serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "migrate", "macros", "tls-rustls-ring-webpki"] }
 tokio = { version = "1.51.1", features = ["macros", "rt-multi-thread"] }
 # Topcoat breaks between minor versions; move this pin on purpose, never by accident.
 topcoat = { version = "=0.11.0", default-features = false, features = ["asset", "compression", "cookie", "discover", "font-fontsource", "router", "runtime", "serve", "tailwind", "ui", "view"] }
+ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
 
 # Only `api/app.rs` uses this: it speaks Vercel's function protocol.
 vercel_runtime = "2.4.1"

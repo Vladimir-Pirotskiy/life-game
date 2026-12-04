@@ -4,6 +4,7 @@
   "outputDirectory": "site/public",
   "framework": null,
   "installCommand": "",
+  "regions": ["fra1"],
   "functions": {
     "api/app.rs": {
       "includeFiles": "dist/assets/**",

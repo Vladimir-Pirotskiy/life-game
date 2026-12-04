@@ -22,7 +22,7 @@ pub struct State {
 impl State {
     /// Reads the settings and connects to the database. The error is a sentence for the operator.
     pub async fn from_env() -> Result<State, String> {
-        let config = config::Config::from_env()?;
+        let config = config::Config::from_env().await?;
         let db = db::connect(&config.database_url)
             .await
             .map_err(|problem| format!("database: {problem}"))?;

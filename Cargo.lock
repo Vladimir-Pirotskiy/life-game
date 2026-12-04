@@ -1413,9 +1413,11 @@ dependencies = [
  "chrono-tz",
  "jsonwebtoken",
  "serde",
+ "serde_json",
  "sqlx",
  "tokio",
  "topcoat",
+ "ureq",
  "vercel_runtime",
 ]
 
