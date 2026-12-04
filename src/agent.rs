@@ -155,8 +155,8 @@ At most {MAX_PARTS} deeds."
     });
     json!({
         "model": model,
+        // No `temperature`: the gateway lists Claude Haiku 5.5 as not taking one.
         "max_tokens": 1000,
-        "temperature": 0,
         "messages": [
             { "role": "system", "content": system },
             { "role": "user", "content": text }
