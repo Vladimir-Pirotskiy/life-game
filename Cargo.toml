@@ -11,9 +11,11 @@ default-run = "life"
 base64 = "0.23.1"
 chrono = { version = "0.4.45", default-features = false, features = ["std", "clock", "serde"] }
 chrono-tz = "0.10.4"
+getrandom = "0.3"
 jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto", "use_pem"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "migrate", "macros", "tls-rustls-ring-webpki"] }
 tokio = { version = "1.51.1", features = ["macros", "rt-multi-thread"] }
 # Topcoat breaks between minor versions; move this pin on purpose, never by accident.

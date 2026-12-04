@@ -16,17 +16,20 @@ use topcoat::{
 use super::state;
 use crate::{
     auth::require_user,
+    db,
     prefs::{Lang, Theme, prefs},
+    routes::mcp::{key_hash, new_key},
 };
 
 const REPO: &str = "https://github.com/Vladimir-Pirotskiy/life-game";
 
 #[page]
 async fn settings(cx: &Cx) -> Result<impl View> {
-    let _user = require_user(cx)?;
+    let user = require_user(cx)?;
     let prefs = prefs(cx);
     let lang = prefs.lang;
     let signed_in_with_clerk = state(cx).config.clerk.is_some();
+    let claude = db::claude_token(&state(cx).db, &user.id).await?;
     Ok(view! {
         <main class="mx-auto w-full max-w-[692px] px-5 pt-8 pb-12 sm:px-8 lg:pt-11">
             <h1 class="font-serif text-[34px] leading-[1.1] font-semibold tracking-tight sm:text-[42px]">(lang.s("Настройки", "Settings"))</h1>
@@ -68,6 +71,37 @@ async fn settings(cx: &Cx) -> Result<impl View> {
                 }
             </section>
 
+            <section class="border-b py-6" aria-labelledby="claude-title">
+                <h2 id="claude-title" class="text-[17px] font-semibold">"Claude"</h2>
+                <p class="mt-1 max-w-prose text-pretty text-muted-foreground">
+                    (lang.s(
+                        "Подключи игру к Claude как MCP-коннектор: Claude сможет записывать, что вы сделали вместе, и смотреть твой день.",
+                        "Connect the game to Claude as an MCP connector: Claude can record what you did together and look at your day.",
+                    ))
+                </p>
+                match claude {
+                    Some((made, used)) => {
+                        <p class="note mt-3">
+                            (lang.s("Ссылка создана ", "Link made ")) (lang.date(made.with_timezone(&prefs.tz).date_naive()))
+                            " · "
+                            match used {
+                                Some(used) => { (lang.s("последний вызов ", "last used ")) (lang.date(used.with_timezone(&prefs.tz).date_naive())) " " (prefs.clock(used)) },
+                                None => { (lang.s("Claude ещё не обращался", "not used yet")) },
+                            }
+                        </p>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <form method="post" action="/app/settings/claude"><button class="btn">(lang.s("Новая ссылка", "New link"))</button></form>
+                            <form method="post" action="/app/settings/claude/off"><button class="btn">(lang.s("Отключить", "Disconnect"))</button></form>
+                        </div>
+                    },
+                    None => {
+                        <form method="post" action="/app/settings/claude" class="mt-4">
+                            <button class="btn">(lang.s("Подключить Claude", "Connect Claude"))</button>
+                        </form>
+                    },
+                }
+            </section>
+
             <section class="py-6">
                 <h2 class="h2">(lang.s("Поддержать", "Support"))</h2>
                 <p class="mt-2 max-w-prose text-[17px] text-pretty">
@@ -103,5 +137,73 @@ async fn save(cx: &Cx, Form(form): Form<Save>) -> Result<SeeOther> {
     if let Some(theme) = form.theme.as_deref().and_then(Theme::from_code) {
         jar.add(Cookie::build(("theme", theme.code())).path("/").same_site(topcoat::cookie::SameSite::Lax).permanent().build());
     }
+    Ok(see_other("/app/settings"))
+}
+
+/// The address Claude should call: this server's own, as the request reached it.
+fn mcp_url(cx: &Cx) -> String {
+    let headers = topcoat::router::request::headers(cx);
+    let host = headers
+        .get("x-forwarded-host")
+        .or_else(|| headers.get("host"))
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("localhost:3000");
+    let local = host.starts_with("localhost") || host.starts_with("127.0.0.1");
+    format!("{}://{host}/mcp", if local { "http" } else { "https" })
+}
+
+/// Makes a new key, replacing the old one, and shows it once with the two ways to connect.
+#[page(POST "/app/settings/claude")]
+async fn connect_claude(cx: &Cx) -> Result<impl View> {
+    let user = require_user(cx)?;
+    let prefs = prefs(cx);
+    let lang = prefs.lang;
+    let key = new_key();
+    db::set_claude_token(&state(cx).db, &user.id, &key_hash(&key), prefs.tz.name(), lang.code()).await?;
+    let url = mcp_url(cx);
+    let code_command = format!("claude mcp add --transport http --scope user life {url} --header \"Authorization: Bearer {key}\"");
+    let app_url = format!("{url}?key={key}");
+    Ok(view! {
+        <main class="mx-auto w-full max-w-[692px] px-5 pt-8 pb-12 sm:px-8 lg:pt-11">
+            <h1 class="font-serif text-[34px] leading-[1.1] font-semibold tracking-tight sm:text-[42px]">(lang.s("Подключить Claude", "Connect Claude"))</h1>
+            <p class="mt-3 max-w-prose text-[17px] text-pretty">
+                (lang.s(
+                    "Ссылка показывается один раз. Она даёт доступ к твоей игре, поэтому не публикуй её. Старая ссылка больше не работает.",
+                    "The link is shown once. It gives access to your game, so do not share it. The previous link no longer works.",
+                ))
+            </p>
+
+            <section class="mt-8 border-t pt-6">
+                <h2 class="text-[17px] font-semibold">"Claude Code"</h2>
+                <p class="note mt-1">(lang.s("Выполни в терминале:", "Run in a terminal:"))</p>
+                <pre class="mt-3 overflow-x-auto rounded-2xl border bg-card p-4 text-[13px] leading-relaxed whitespace-pre-wrap break-all select-all"><code>(code_command)</code></pre>
+            </section>
+
+            <section class="mt-6 border-t pt-6">
+                <h2 class="text-[17px] font-semibold">(lang.s("Приложение Claude и claude.ai", "The Claude app and claude.ai"))</h2>
+                <p class="note mt-1">
+                    (lang.s(
+                        "Настройки → Коннекторы → Добавить свой коннектор. Название: Life. Адрес:",
+                        "Settings → Connectors → Add custom connector. Name: Life. URL:",
+                    ))
+                </p>
+                <pre class="mt-3 overflow-x-auto rounded-2xl border bg-card p-4 text-[13px] leading-relaxed whitespace-pre-wrap break-all select-all"><code>(app_url)</code></pre>
+            </section>
+
+            <p class="mt-6 max-w-prose text-pretty text-muted-foreground">
+                (lang.s(
+                    "Дальше просто скажи Claude: «запиши в Life, что я закрыл задачу» или «что у меня сегодня в Life».",
+                    "Then just tell Claude: \"record in Life that I closed the task\" or \"what is my day in Life\".",
+                ))
+            </p>
+            <a class="btn mt-6" href="/app/settings">(lang.s("Готово", "Done"))</a>
+        </main>
+    })
+}
+
+#[route(POST "/app/settings/claude/off")]
+async fn disconnect_claude(cx: &Cx) -> Result<SeeOther> {
+    let user = require_user(cx)?;
+    db::drop_claude_token(&state(cx).db, &user.id).await?;
     Ok(see_other("/app/settings"))
 }

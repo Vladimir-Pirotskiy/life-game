@@ -4,7 +4,9 @@
   "outputDirectory": "site/public",
   "framework": null,
   "installCommand": "",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "functions": {
     "api/app.rs": {
       "includeFiles": "dist/assets/**",
@@ -12,11 +14,33 @@
     }
   },
   "rewrites": [
-    { "source": "/app", "destination": "/api/app" },
-    { "source": "/app/:path*", "destination": "/api/app" },
-    { "source": "/sign-in", "destination": "/api/app" },
-    { "source": "/auth/:path*", "destination": "/api/app" },
-    { "source": "/_topcoat/:path*", "destination": "/api/app" },
-    { "source": "/healthz", "destination": "/api/app" }
+    {
+      "source": "/app",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/sign-in",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/_topcoat/:path*",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/healthz",
+      "destination": "/api/app"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/app"
+    }
   ]
 }

@@ -2,6 +2,7 @@
 
 mod app;
 mod auth;
+pub mod mcp;
 mod sign_in;
 
 use topcoat::{
@@ -11,7 +12,7 @@ use topcoat::{
     cookie::RouterBuilderCookieExt,
     font::{Font, fontsource::fontsource_font},
     router::{
-        Router, RouterBuilderDiscoverExt, Slot,
+        OriginPolicy, Router, RouterBuilderDiscoverExt, Slot,
         error::{SeeOther, see_other},
         layout, module_router, route,
     },
@@ -45,6 +46,8 @@ const APP_JS: Asset = asset!("assets/app.js");
 pub fn router(state: State, assets: AssetBundle) -> Router {
     module_router!()
         .discover()
+        // Claude calls the MCP endpoint from its own servers; the key, not the origin, decides there.
+        .origin_policy(OriginPolicy::new().exempt_paths(["/mcp"]))
         .app_context(state)
         .cookies()
         .assets(assets)

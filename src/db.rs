@@ -141,3 +141,39 @@ pub async fn undo(pool: &PgPool, user: &str, id: i64, day: NaiveDate) -> Result<
     .await?;
     Ok(())
 }
+
+/// The player's key for the MCP connector, when there is one: when it was made and last used.
+pub async fn claude_token(pool: &PgPool, user: &str) -> Result<Option<(DateTime<Utc>, Option<DateTime<Utc>>)>, sqlx::Error> {
+    sqlx::query_as("select created_at, used_at from claude_tokens where user_id = $1")
+        .bind(user)
+        .fetch_optional(pool)
+        .await
+}
+
+/// Makes the player's key, replacing an older one: only one link to the game works at a time.
+pub async fn set_claude_token(pool: &PgPool, user: &str, hash: &[u8], tz: &str, lang: &str) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "insert into claude_tokens (user_id, hash, tz, lang) values ($1, $2, $3, $4)
+         on conflict (user_id) do update set hash = $2, tz = $3, lang = $4, created_at = now(), used_at = null",
+    )
+    .bind(user)
+    .bind(hash)
+    .bind(tz)
+    .bind(lang)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn drop_claude_token(pool: &PgPool, user: &str) -> Result<(), sqlx::Error> {
+    sqlx::query("delete from claude_tokens where user_id = $1").bind(user).execute(pool).await?;
+    Ok(())
+}
+
+/// Whose key this is: the player, their time zone and language. Marks the key as used.
+pub async fn claude_token_owner(pool: &PgPool, hash: &[u8]) -> Result<Option<(String, String, String)>, sqlx::Error> {
+    sqlx::query_as("update claude_tokens set used_at = now() where hash = $1 returning user_id, tz, lang")
+        .bind(hash)
+        .fetch_optional(pool)
+        .await
+}
