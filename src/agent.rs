@@ -22,8 +22,9 @@ use crate::{
 const URL: &str = "https://ai-gateway.vercel.sh/v1/chat/completions";
 /// Debug builds only: another address with the same API, such as a stand-in for tests.
 const URL_ENV: &str = "LIFE_AGENT_URL";
-/// Fast and cheap enough to run on every entry.
-pub const DEFAULT_MODEL: &str = "anthropic/claude-haiku-5.5";
+/// Fast, cheap, good with Russian, and covered by AI Gateway's free monthly credit (Claude models
+/// are not, as of 2026-12-04: they answer 403 until paid credit is bought).
+pub const DEFAULT_MODEL: &str = "google/gemini-2.5-flash";
 /// Longest entry sent to the model, in characters.
 const MAX_INPUT: usize = 1000;
 /// Longest name the agent may give a deed, in characters (the database allows 40).
@@ -133,7 +134,7 @@ For every deed give:
 - label: a name of one to three words in the language of the entry, such as \"Семья\" or \"Сон\".
 - action: the key of a known action when the deed clearly is that action, otherwise \"other\".
 - sphere: h, m, g, e or d.
-- minutes: how long it took when the entry says so, otherwise null.
+- minutes: how long it took in minutes when the entry says so, otherwise 0.
 - counts: true when the player did something, however small. False for a state or for something \
 that went badly, such as \"slept little\". The game never punishes; such a deed is kept as a note.
 
@@ -147,7 +148,7 @@ At most {MAX_PARTS} deeds."
             "label": { "type": "string" },
             "action": { "type": "string" },
             "sphere": { "type": "string", "enum": ["h", "m", "g", "e", "d"] },
-            "minutes": { "type": ["integer", "null"] },
+            "minutes": { "type": "integer" },
             "counts": { "type": "boolean" }
         },
         "required": ["text", "label", "action", "sphere", "minutes", "counts"],
@@ -155,7 +156,7 @@ At most {MAX_PARTS} deeds."
     });
     json!({
         "model": model,
-        // No `temperature`: the gateway lists Claude Haiku 5.5 as not taking one.
+        // No `temperature`: some models (Claude Haiku 5.5) refuse it.
         "max_tokens": 1000,
         "messages": [
             { "role": "system", "content": system },
