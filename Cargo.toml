@@ -1,0 +1,47 @@
+[package]
+name = "life"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "AGPL-3.0-only"
+publish = false
+default-run = "life"
+
+[dependencies]
+base64 = "0.23.1"
+chrono = { version = "0.4.45", default-features = false, features = ["std", "clock", "serde"] }
+chrono-tz = "0.10.4"
+getrandom = "0.3"
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto", "use_pem"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "migrate", "macros", "tls-rustls-ring-webpki"] }
+tokio = { version = "1.51.1", features = ["macros", "rt-multi-thread"] }
+# Topcoat breaks between minor versions; move this pin on purpose, never by accident.
+topcoat = { version = "=0.11.0", default-features = false, features = ["asset", "compression", "cookie", "discover", "font-fontsource", "router", "runtime", "serve", "tailwind", "ui", "view"] }
+ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
+
+# Only `api/app.rs` uses this: it speaks Vercel's function protocol.
+vercel_runtime = "2.4.1"
+
+[build-dependencies]
+topcoat = { version = "=0.11.0", default-features = false, features = ["tailwind"] }
+
+# The Vercel function. Vercel's Rust builder finds it by this path.
+[[bin]]
+name = "life-vercel"
+path = "api/app.rs"
+
+# Speed up compilation while keeping file and line numbers in error backtraces.
+[profile.dev]
+debug = "line-tables-only"
+
+# Speed up compilation by skipping debug information for dependencies.
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

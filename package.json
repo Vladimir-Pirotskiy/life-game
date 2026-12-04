@@ -1,0 +1,11 @@
+{
+  "name": "life-web-assets",
+  "private": true,
+  "scripts": {
+    "build:ui": "bun build web/app.ts --outfile assets/app.js --minify --target browser"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/web": "0.1.0-beta.23"
+  }
+}

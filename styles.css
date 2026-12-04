@@ -1,0 +1,230 @@
+/* Life theme.
+
+   The token names follow Topcoat UI (background, foreground, card, primary,
+   border, ring, ...) so its components pick the theme up unchanged. Life adds
+   an accent for the game itself, a track colour for empty bars, and one colour
+   per sphere. The accent is never used for a sphere.
+
+   The sphere palette was checked for colour-blind separation in both modes;
+   change a value only together with that check. */
+
+@import "tailwindcss";
+
+/* Scan the project's Rust sources for the Tailwind classes they use. */
+@source "./src/**/*.rs";
+
+/* <html> carries the theme as a class: `system` (follow the device), `light` or `dark`.
+   Every colour below is a `light-dark()` pair, so the class only has to set `color-scheme`. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Golos Text", system-ui, sans-serif;
+  --font-serif: "Literata", Georgia, serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-track: var(--track);
+  --color-sphere-h: var(--sphere-h);
+  --color-sphere-m: var(--sphere-m);
+  --color-sphere-g: var(--sphere-g);
+  --color-sphere-e: var(--sphere-e);
+  --color-sphere-d: var(--sphere-d);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+}
+
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#faf8f3, #171614);
+  --foreground: light-dark(#171614, #f3f0e8);
+  --card: light-dark(#ffffff, #211f1c);
+  --card-foreground: light-dark(#171614, #f3f0e8);
+  --popover: light-dark(#ffffff, #211f1c);
+  --popover-foreground: light-dark(#171614, #f3f0e8);
+  --muted-foreground: light-dark(#615d54, #a9a498);
+  --primary: light-dark(#171614, #f3f0e8);
+  --primary-foreground: light-dark(#faf8f3, #171614);
+  --destructive: light-dark(#b3261e, #f2867d);
+  --destructive-foreground: light-dark(#ffffff, #171614);
+  --border: light-dark(#e6e1d6, #36332e);
+  --ring: light-dark(#c2481f, #ff8a5c);
+  --accent: light-dark(#c2481f, #ff8a5c);
+  --accent-foreground: light-dark(#ffffff, #171614);
+  --track: light-dark(#eeeae0, #2c2a26);
+  --sphere-h: light-dark(#008a6e, #00a888);
+  --sphere-m: light-dark(#6a4ce2, #9887ef);
+  --sphere-g: light-dark(#c98500, #d28e05);
+  --sphere-e: light-dark(#257de0, #338ced);
+  --sphere-d: #e24d8b;
+  --sidebar: light-dark(#faf8f3, #171614);
+  --sidebar-foreground: light-dark(#171614, #f3f0e8);
+  --sidebar-primary: light-dark(#171614, #f3f0e8);
+  --sidebar-primary-foreground: light-dark(#faf8f3, #171614);
+  --sidebar-accent: light-dark(#eeeae0, #2c2a26);
+  --sidebar-accent-foreground: light-dark(#171614, #f3f0e8);
+  --sidebar-border: light-dark(#e6e1d6, #36332e);
+  --sidebar-ring: light-dark(#c2481f, #ff8a5c);
+  --shadow-xs: 0 1px 2px light-dark(rgb(23 22 20 / 6%), rgb(0 0 0 / 30%));
+  --shadow-sm: 0 1px 2px light-dark(rgb(23 22 20 / 5%), rgb(0 0 0 / 30%)),
+    0 12px 28px -16px light-dark(rgb(23 22 20 / 18%), rgb(0 0 0 / 60%));
+}
+
+.light {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 28%, var(--background));
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input,
+  textarea {
+    caret-color: var(--accent);
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border bg-card px-5 text-[15px] font-medium transition-colors;
+  }
+  .btn:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, var(--card));
+  }
+  .btn-primary {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--primary) 86%, var(--background));
+  }
+  .chip {
+    @apply inline-flex min-h-10 cursor-pointer items-center rounded-full border bg-card px-4 text-sm transition-colors;
+  }
+  .chip:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, var(--card));
+  }
+  /* The one chip that hands the choice to the agent: filled, so it reads as the first option. */
+  .chip-agent {
+    @apply border-foreground bg-foreground font-medium text-background;
+  }
+  .chip-agent:hover {
+    background: color-mix(in oklab, var(--foreground) 85%, var(--background));
+  }
+  .card {
+    @apply rounded-3xl border bg-card shadow-sm;
+  }
+  .nav-link {
+    @apply flex min-h-11 items-center rounded-xl px-3 text-[17px] text-muted-foreground transition-colors;
+  }
+  .nav-link:hover {
+    @apply text-foreground;
+  }
+  .nav-link[aria-current="page"] {
+    @apply bg-track font-semibold text-foreground;
+  }
+  .tab-link {
+    @apply flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px] text-muted-foreground;
+  }
+  .tab-link[aria-current="page"] {
+    @apply font-semibold text-foreground;
+  }
+  /* A round checkbox that only shows state: quest steps are closed by entries, not by clicks. */
+  .check {
+    @apply inline-grid size-5.5 shrink-0 place-items-center rounded-full border-[1.5px] border-muted-foreground text-transparent;
+  }
+  .check[data-done] {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+  .dot {
+    @apply inline-block size-2 shrink-0 rounded-full;
+  }
+  .h2 {
+    @apply font-serif text-[22px] leading-tight font-semibold;
+  }
+  .note {
+    @apply text-sm text-muted-foreground;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .is-new {
+    animation: arrive 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .is-new {
+      animation: none;
+    }
+  }
+
+  /* UI SDK controls are unstyled light-DOM elements; these rules give them the Life look. */
+  .seg {
+    @apply relative isolate inline-flex gap-0.5 self-start rounded-full border bg-card p-0.5;
+  }
+  .seg [data-slot="segmented-control-item"] {
+    @apply flex min-h-11 cursor-pointer items-center rounded-full px-4.5 text-[15px] font-medium select-none;
+    transition: color 0.2s;
+  }
+  .seg [data-slot="segmented-control-item"][data-checked] {
+    @apply text-primary-foreground;
+  }
+  .seg [data-slot="segmented-control-indicator"] {
+    @apply absolute -z-10 rounded-full bg-primary;
+    top: var(--segmented-control-indicator-top);
+    left: var(--segmented-control-indicator-left);
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    transition: top 0.25s cubic-bezier(0.16, 1, 0.3, 1), left 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      width 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .seg [data-slot="segmented-control-indicator"]:not([data-visible]) {
+    @apply hidden;
+  }
+  .seg [data-slot="segmented-control-indicator"][data-activation-direction="none"] {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seg [data-slot="segmented-control-indicator"] {
+      transition: none;
+    }
+  }
+}

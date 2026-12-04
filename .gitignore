@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 site/public/
 .vercel/
+/target
+/dist
+node_modules/
+.env
+.env.*
+assets/app.js
+!.env.example

@@ -1,0 +1,10 @@
+target
+node_modules
+.git
+.env
+.env.*
+mockups
+site
+assets/app.js
+deploy
+dist
