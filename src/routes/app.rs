@@ -188,6 +188,8 @@ async fn today(cx: &Cx) -> Result<impl View> {
                                             <span class="text-muted-foreground">(lang.sphere(sphere))</span>
                                             if entry.xp > 0 {
                                                 <b class="font-semibold tabular-nums">"+" (entry.xp) " XP"</b>
+                                            } else if entry.xp < 0 {
+                                                <b class="font-semibold tabular-nums">"−" (-entry.xp) " XP"</b>
                                             } else {
                                                 <span class="text-muted-foreground">(lang.s("без XP", "no XP"))</span>
                                             }
@@ -230,7 +232,7 @@ async fn today(cx: &Cx) -> Result<impl View> {
             <aside class="flex flex-col gap-7 border-t px-5 py-8 sm:px-8 xl:sticky xl:top-0 xl:h-dvh xl:overflow-y-auto xl:border-t-0 xl:border-l xl:px-6 xl:py-11">
                 <section aria-labelledby="balance-title">
                     <h2 id="balance-title" class="h2">(lang.s("Баланс сегодня", "Balance today"))</h2>
-                    balance(lang: lang, xp: now.xp)
+                    balance(lang: lang, xp: now.sphere_xp())
                     <p class="note text-pretty">
                         (now.spheres()) (lang.s(" из 5 сфер", " of 5 spheres"))
                         if now.full() {
@@ -239,7 +241,7 @@ async fn today(cx: &Cx) -> Result<impl View> {
                             " · " (lang.s("пока пусто: ", "still empty: "))
                             (Sphere::ALL
                                 .into_iter()
-                                .filter(|sphere| now.xp[sphere.index()] == 0)
+                                .filter(|sphere| now.sphere_xp()[sphere.index()] <= 0)
                                 .map(|sphere| lang.sphere(sphere).to_lowercase())
                                 .collect::<Vec<_>>()
                                 .join(", "))
@@ -324,6 +326,11 @@ pub async fn job_steps(lang: Lang, job: Job) -> Result<impl View> {
     })
 }
 
+/// A number with a real minus sign, as the balance shows it.
+fn signed(n: i64) -> String {
+    if n < 0 { format!("−{}", -n) } else { n.to_string() }
+}
+
 /// The balance pentagon: one corner per sphere, pushed out by today's XP in it.
 #[topcoat::view::component]
 async fn balance(lang: Lang, xp: [i64; 5]) -> Result<impl View> {
@@ -351,7 +358,7 @@ async fn balance(lang: Lang, xp: [i64; 5]) -> Result<impl View> {
                 };
                 <circle cx=(format!("{x:.1}")) cy=(format!("{y:.1}")) r="4" fill=(if xp[i] > 0 { sphere.css_var() } else { "var(--border)" })></circle>
                 <text x=(format!("{lx:.1}")) y=(format!("{ly:.1}")) text-anchor=(anchor) font-size="13" fill="var(--muted-foreground)">(lang.sphere(sphere))</text>
-                <text x=(format!("{lx:.1}")) y=(format!("{:.1}", ly + 17.0)) text-anchor=(anchor) font-size="15" font-weight="600" fill="var(--foreground)">(xp[i])</text>
+                <text x=(format!("{lx:.1}")) y=(format!("{:.1}", ly + 17.0)) text-anchor=(anchor) font-size="15" font-weight="600" fill="var(--foreground)">(signed(xp[i]))</text>
             }
         </svg>
     })

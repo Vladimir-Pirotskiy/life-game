@@ -14,7 +14,7 @@ use topcoat::{context::Cx, router::request};
 use crate::{
     State,
     core::{
-        Part, Sphere, XP_AGENT,
+        Part, Sphere, XP_AGENT, XP_MINUS,
         parse::{MAX_PARTS, MAX_TEXT, Parsed, known},
     },
 };
@@ -135,8 +135,10 @@ For every deed give:
 - action: the key of a known action when the deed clearly is that action, otherwise \"other\".
 - sphere: h, m, g, e or d.
 - minutes: how long it took in minutes when the entry says so, otherwise 0.
-- counts: true when the player did something, however small. False for a state or for something \
-that went badly, such as \"slept little\". The game never punishes; such a deed is kept as a note.
+- effect: \"good\" when the player did something good for themselves or others, however small. \
+\"bad\" when it harmed the player: slept little, skipped meals, overate junk food, smoked, drank, \
+overspent, doomscrolled for hours, quarrelled. \"neutral\" for a plain fact or for something \
+not done (\"did not meditate\" is neutral, not bad: the game never punishes for what was skipped). A bad deed costs a little XP of that day only.
 
 Fragments about one deed belong together: \"took the kids to school, was not late\" is one deed. \
 At most {MAX_PARTS} deeds."
@@ -149,9 +151,9 @@ At most {MAX_PARTS} deeds."
             "action": { "type": "string" },
             "sphere": { "type": "string", "enum": ["h", "m", "g", "e", "d"] },
             "minutes": { "type": "integer" },
-            "counts": { "type": "boolean" }
+            "effect": { "type": "string", "enum": ["good", "neutral", "bad"] }
         },
-        "required": ["text", "label", "action", "sphere", "minutes", "counts"],
+        "required": ["text", "label", "action", "sphere", "minutes", "effect"],
         "additionalProperties": false
     });
     json!({
@@ -205,7 +207,7 @@ struct RawPart {
     action: Option<String>,
     sphere: Option<String>,
     minutes: Option<i64>,
-    counts: Option<bool>,
+    effect: Option<String>,
 }
 
 /// The deeds in a chat-completion reply. Everything the model says is checked, never trusted.
@@ -236,7 +238,8 @@ fn part(raw: RawPart) -> Option<Part> {
         return None;
     }
     let minutes = raw.minutes.and_then(|n| i32::try_from(n).ok());
-    let counts = raw.counts.unwrap_or(true);
+    let effect = raw.effect.as_deref().unwrap_or("good");
+    let counts = effect == "good";
     let sphere = raw.sphere.as_deref().and_then(Sphere::from_code);
     let label = raw
         .label
@@ -248,6 +251,7 @@ fn part(raw: RawPart) -> Option<Part> {
     }
     let parsed = match (sphere, counts) {
         (Some(_), true) => Parsed { action: "other", sphere, xp: XP_AGENT, minutes: minutes.filter(|n| (1..=24 * 60).contains(n)) },
+        (Some(_), false) if effect == "bad" => Parsed { action: "minus", sphere, xp: -XP_MINUS, minutes: None },
         (Some(_), false) => Parsed { action: "note", sphere, xp: 0, minutes: None },
         // No sphere: the player is asked, as with an entry the rules did not understand.
         (None, _) => Parsed { action: "other", sphere: None, xp: 0, minutes: None },
@@ -273,13 +277,13 @@ mod tests {
     #[test]
     fn reads_a_run_on_sentence() {
         let content = r#"{"parts":[
-            {"text":"я мало спал","label":"Сон","action":"other","sphere":"h","minutes":null,"counts":false},
-            {"text":"отвез детей в школу не опоздал","label":"Дела","action":"other","sphere":"e","minutes":null,"counts":true},
-            {"text":"обрадовал эмму подарил ей сквиши","label":"Семья","action":"other","sphere":"m","minutes":null,"counts":true}
+            {"text":"я мало спал","label":"Сон","action":"other","sphere":"h","minutes":null,"effect":"bad"},
+            {"text":"отвез детей в школу не опоздал","label":"Дела","action":"other","sphere":"e","minutes":null,"effect":"good"},
+            {"text":"обрадовал эмму подарил ей сквиши","label":"Семья","action":"other","sphere":"m","minutes":null,"effect":"good"}
         ]}"#;
         let parts = parts_from_reply(&reply(content)).unwrap();
         assert_eq!(parts.len(), 3);
-        assert_eq!((parts[0].parsed.action, parts[0].parsed.sphere, parts[0].parsed.xp), ("note", Some(Sphere::Health), 0));
+        assert_eq!((parts[0].parsed.action, parts[0].parsed.sphere, parts[0].parsed.xp), ("minus", Some(Sphere::Health), -XP_MINUS));
         assert_eq!(parts[1].parsed.sphere, Some(Sphere::Work));
         assert_eq!(parts[1].parsed.xp, XP_AGENT);
         assert_eq!(parts[2].label.as_deref(), Some("Семья"));
@@ -288,7 +292,7 @@ mod tests {
 
     #[test]
     fn a_known_action_gets_the_rules_xp_and_sphere() {
-        let content = r#"{"parts":[{"text":"помедитировал минут 10","label":"Медитация","action":"med","sphere":"h","minutes":10,"counts":true}]}"#;
+        let content = r#"{"parts":[{"text":"помедитировал минут 10","label":"Медитация","action":"med","sphere":"h","minutes":10,"effect":"good"}]}"#;
         let parts = parts_from_reply(&reply(content)).unwrap();
         assert_eq!(parts[0].parsed, known("med", Some(10)).unwrap());
         assert_eq!(parts[0].parsed.sphere, Some(Sphere::Mind));
@@ -296,10 +300,18 @@ mod tests {
     }
 
     #[test]
-    fn a_missed_known_action_is_only_a_note() {
-        let content = r#"{"parts":[{"text":"не помедитировал","label":"Медитация","action":"med","sphere":"m","minutes":null,"counts":false}]}"#;
+    fn a_missed_known_action_is_only_a_note_not_a_minus() {
+        let content = r#"{"parts":[{"text":"не помедитировал","label":"Медитация","action":"med","sphere":"m","minutes":null,"effect":"neutral"}]}"#;
         let parts = parts_from_reply(&reply(content)).unwrap();
         assert_eq!((parts[0].parsed.action, parts[0].parsed.xp), ("note", 0));
+    }
+
+    #[test]
+    fn a_bad_known_action_is_a_minus_not_a_gain() {
+        let content = r#"{"parts":[{"text":"съел три бургера на ужин","label":"Переел","action":"meal","sphere":"h","minutes":0,"effect":"bad"}]}"#;
+        let parts = parts_from_reply(&reply(content)).unwrap();
+        assert_eq!((parts[0].parsed.action, parts[0].parsed.xp), ("minus", -XP_MINUS));
+        assert_eq!(parts[0].label.as_deref(), Some("Переел"));
     }
 
     #[test]
@@ -308,9 +320,9 @@ mod tests {
         let content = format!(
             r#"Here you go: ```json
             {{"parts":[
-                {{"text":"  ","label":"","action":"other","sphere":"h","minutes":null,"counts":true}},
-                {{"text":"{long}","label":"{long}","action":"rope","sphere":"zz","minutes":99999,"counts":true}},
-                {{"text":"что-то","label":"Что-то","action":"other","sphere":"zz","minutes":null,"counts":true}}
+                {{"text":"  ","label":"","action":"other","sphere":"h","minutes":null,"effect":"good"}},
+                {{"text":"{long}","label":"{long}","action":"rope","sphere":"zz","minutes":99999,"effect":"good"}},
+                {{"text":"что-то","label":"Что-то","action":"other","sphere":"zz","minutes":null,"effect":"good"}}
             ]}}```"#
         );
         let parts = parts_from_reply(&reply(&content)).unwrap();
@@ -324,7 +336,7 @@ mod tests {
 
     #[test]
     fn keeps_at_most_six_deeds() {
-        let one = r#"{"text":"гулял","label":"Прогулка","action":"walk","sphere":"h","minutes":null,"counts":true}"#;
+        let one = r#"{"text":"гулял","label":"Прогулка","action":"walk","sphere":"h","minutes":null,"effect":"good"}"#;
         let content = format!(r#"{{"parts":[{}]}}"#, vec![one; 9].join(","));
         assert_eq!(parts_from_reply(&reply(&content)).unwrap().len(), MAX_PARTS);
     }

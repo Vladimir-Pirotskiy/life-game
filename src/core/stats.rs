@@ -19,8 +19,10 @@ pub struct Agg {
 /// One day of the player's life.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Day {
-    /// XP per sphere, in `Sphere::ALL` order.
+    /// XP gained per sphere, in `Sphere::ALL` order.
     pub xp: [i64; 5],
+    /// XP lost per sphere to things that harmed the player, as positive numbers.
+    pub minus: [i64; 5],
     pub entries: i64,
     pub rope: bool,
     pub med: bool,
@@ -31,14 +33,23 @@ pub struct Day {
 }
 
 impl Day {
-    /// XP of the entries, without quest bonuses.
-    pub fn entry_xp(&self) -> i64 {
-        self.xp.iter().sum()
+    /// What each sphere got today, minuses taken off; may be below zero.
+    pub fn sphere_xp(&self) -> [i64; 5] {
+        std::array::from_fn(|i| self.xp[i] - self.minus[i])
     }
 
-    /// How many of the five spheres got something.
+    /// XP of the entries, without quest bonuses. A minus eats only into this day: never below zero.
+    pub fn entry_xp(&self) -> i64 {
+        (self.xp.iter().sum::<i64>() - self.minus.iter().sum::<i64>()).max(0)
+    }
+
+    pub fn minus_total(&self) -> i64 {
+        self.minus.iter().sum()
+    }
+
+    /// How many of the five spheres got something, minuses taken off.
     pub fn spheres(&self) -> usize {
-        self.xp.iter().filter(|xp| **xp > 0).count()
+        self.sphere_xp().iter().filter(|xp| **xp > 0).count()
     }
 
     pub fn full(&self) -> bool {
@@ -129,7 +140,11 @@ impl Stats {
             let day = days.entry(agg.day).or_default();
             day.entries += agg.count;
             if let Some(sphere) = agg.sphere {
-                day.xp[sphere.index()] += agg.xp;
+                if agg.xp < 0 {
+                    day.minus[sphere.index()] -= agg.xp;
+                } else {
+                    day.xp[sphere.index()] += agg.xp;
+                }
             }
             match agg.action.as_str() {
                 "rope" => day.rope = true,
@@ -365,5 +380,34 @@ mod tests {
         assert_eq!(stats.full_days(), 1);
         assert_eq!(stats.best_day(), Some((d(2), 110 + XP_DAY_QUEST)));
         assert!(Stats::default().best_day().is_none());
+    }
+
+    #[test]
+    fn a_minus_eats_only_into_its_own_day() {
+        let stats = Stats::new([
+            agg(1, "other", Some(Sphere::Mind), 1, 30),
+            agg(2, "other", Some(Sphere::Mind), 1, 10),
+            agg(2, "minus", Some(Sphere::Health), 4, -20),
+        ]);
+        let day = stats.day(d(2));
+        assert_eq!(day.sphere_xp()[Sphere::Health.index()], -20);
+        assert_eq!(day.minus_total(), 20);
+        assert_eq!(day.entry_xp(), 0, "a day never ends below zero");
+        assert_eq!(day.spheres(), 1);
+        assert_eq!(stats.total_xp(), 30, "earlier days and levels are never touched");
+    }
+
+    #[test]
+    fn a_small_minus_takes_off_part_of_the_day() {
+        let stats = Stats::new([agg(1, "other", Some(Sphere::Mind), 2, 20), agg(1, "minus", Some(Sphere::Health), 1, -5)]);
+        assert_eq!(stats.day(d(1)).entry_xp(), 15);
+        assert_eq!(stats.total_xp(), 15);
+    }
+
+    #[test]
+    fn a_minus_in_a_sphere_with_gains_leaves_it_counted_only_while_above_zero() {
+        let stats = Stats::new([agg(1, "sport", Some(Sphere::Health), 1, 30), agg(1, "minus", Some(Sphere::Health), 1, -5)]);
+        assert_eq!(stats.day(d(1)).sphere_xp()[Sphere::Health.index()], 25);
+        assert_eq!(stats.day(d(1)).spheres(), 1);
     }
 }

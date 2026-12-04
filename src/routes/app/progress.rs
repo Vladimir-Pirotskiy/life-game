@@ -241,7 +241,7 @@ async fn day_ring(lang: Lang, date: NaiveDate, day: Day, today: NaiveDate) -> Re
             if !future {
                 <svg viewBox="0 0 48 48" class="absolute inset-0 size-full" aria-hidden="true">
                     for sphere in Sphere::ALL {
-                        let on = day.xp[sphere.index()] > 0;
+                        let on = day.sphere_xp()[sphere.index()] > 0;
                         <circle
                             cx="24" cy="24" r="17" fill="none" stroke-width="3.5" stroke-linecap="round" pathLength="100"
                             stroke=(if on { sphere.css_var() } else { "var(--track)" })
@@ -270,7 +270,8 @@ async fn day_ring(lang: Lang, date: NaiveDate, day: Day, today: NaiveDate) -> Re
 async fn xp_chart(lang: Lang, days: Vec<(NaiveDate, Day)>) -> Result<impl View> {
     let (width, height, left, bottom, top_pad) = (960.0, 240.0, 34.0, 26.0, 8.0);
     let plot_h = height - bottom - top_pad;
-    let most = days.iter().map(|(_, day)| day.entry_xp()).max().unwrap_or(0);
+    // Bars show what each sphere kept after the day's minuses; the axis fits the tallest bar.
+    let most = days.iter().map(|(_, day)| day.sphere_xp().iter().filter(|xp| **xp > 0).sum::<i64>()).max().unwrap_or(0);
     // Round the axis up to a step the eye can read.
     let step = match most {
         0..=100 => 50,
@@ -294,11 +295,16 @@ async fn xp_chart(lang: Lang, days: Vec<(NaiveDate, Day)>) -> Result<impl View> 
                     let x = left + slot * i as f64 + (slot - bar_w) / 2.0;
                     let mut below = 0;
                     <g>
-                        <title>(format!("{}: {} XP", lang.date(*date), day.entry_xp()))</title>
+                        <title>
+                            (format!("{}: {} XP", lang.date(*date), day.entry_xp()))
+                            if day.minus_total() > 0 {
+                                (format!(" ({} −{})", lang.s("в том числе", "including"), day.minus_total()))
+                            }
+                        </title>
                         // A wider invisible column, so the hover target is bigger than the bar.
                         <rect x=(format!("{:.1}", left + slot * i as f64)) y=(top_pad) width=(format!("{slot:.1}")) height=(plot_h) fill="transparent"></rect>
                         for sphere in Sphere::ALL {
-                            let xp = day.xp[sphere.index()];
+                            let xp = day.sphere_xp()[sphere.index()];
                             if xp > 0 {
                                 let (y0, y1) = (y(below), y(below + xp));
                                 let _ = { below += xp; };

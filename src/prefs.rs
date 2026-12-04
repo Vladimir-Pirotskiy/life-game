@@ -106,6 +106,7 @@ impl Lang {
             "wake" => self.s("Подъём", "Wake-up"),
             "meal" => self.s("Еда", "Meal"),
             "note" => self.s("Заметка", "Note"),
+            "minus" => self.s("Минус", "Setback"),
             _ => self.s("Запись", "Entry"),
         }
     }

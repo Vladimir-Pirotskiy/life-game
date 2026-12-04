@@ -56,6 +56,10 @@ impl Sphere {
 pub const XP_MANUAL: i32 = 10;
 /// XP for a deed the agent recognised outside the rule list: the same as picking it by hand.
 pub const XP_AGENT: i32 = 10;
+/// What something that harmed the player costs ("slept little"). Smaller than a gain on purpose:
+/// a loss is felt about twice as strongly, and a minus must not make honesty a bad deal.
+/// It only eats into the XP of its own day; a day never ends below zero.
+pub const XP_MINUS: i32 = 5;
 /// Bonus for a day with both steps of the day quest.
 pub const XP_DAY_QUEST: i64 = 50;
 /// Bonus for a week with all four steps of the job-search quest.
